@@ -4,10 +4,10 @@ using ECommons.Throttlers;
 using FFXIVClientStructs.FFXIV.Client.Enums;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Event;
+using FFXIVClientStructs.FFXIV.Client.Game.InstanceContent;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using FFXIVClientStructs.FFXIV.Client.System.String;
-using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using FFXIVClientStructs.STD;
@@ -16,6 +16,7 @@ using Saucy.IPC;
 using System;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using Item = Lumina.Excel.Sheets.Item;
 
 namespace Saucy.KeyboundBrawler;
 
@@ -38,9 +39,8 @@ public sealed class KeyboundBrawlerModule : Module
 internal static unsafe class KeyboundBrawlerAutomation
 {
     private const  string UseWordActionSignature   = "48 89 5C 24 18 56 57 41 56 48 83 EC 40 48 8B 1D ?? ?? ?? ?? 4C 8B F2 48 8B F1";
-    private const  uint   MgpItemId                = 29;
-    private const  uint   MgcItemId                = 52322;
-    internal const int    MgcCap                   = 10000;
+    internal const uint   MgcItemId                = 52322;
+    internal static int   MgcCap => (int)Svc.Data.GetExcelSheet<Item>().GetRow(MgcItemId).StackSize;
     private const  uint   QueueNpcBaseId           = 1058751;
     private const  uint   QueueAcceptButtonId      = 9;
     private const  uint   ResultCloseButtonId      = 48;
@@ -72,8 +72,9 @@ internal static unsafe class KeyboundBrawlerAutomation
     private static long   rewardUntil;
 
     internal static bool   ScanFailed  => scanAttempted && useWordActionAddress == 0;
-    internal static string QueueStatus { get; private set; } = "Looking for entry NPC";
+    internal static string BrawlerStatus { get; private set; } = "Looking for entry NPC";
 
+    internal static bool KeyboundBrawlerAutoQueue = false;
     internal static bool IsInActiveMinigame => GetDirector() != 0;
     internal static bool IsAutoQueueFlowActive => queueFlowActive;
     internal static int RemainingMatches => Math.Max(0, Math.Max(1, C.KeyboundBrawlerMatchCount) - matchesPlayed);
@@ -99,7 +100,7 @@ internal static unsafe class KeyboundBrawlerAutomation
         queueFlowActive = queueRequested = queueAcceptClicked = false;
         queueRetryAt          = nextQueueAt = nextQueueMoveAt = 0;
         StopQueuePath();
-        QueueStatus = "Looking for entry NPC";
+        BrawlerStatus = "Looking for entry NPC";
     }
 
     private static void TickRewards()
@@ -121,7 +122,7 @@ internal static unsafe class KeyboundBrawlerAutomation
 
         if (inDuty && lastMgp < 0 && inventory != null)
         {
-            lastMgp = inventory->GetInventoryItemCount(MgpItemId, false, false, false);
+            lastMgp = (int)inventory->GetGoldSaucerCoin();
             lastMgc = inventory->GetInventoryItemCount(MgcItemId, false, false, false);
         }
 
@@ -136,7 +137,7 @@ internal static unsafe class KeyboundBrawlerAutomation
 
             resultRecorded = true;
             rewardUntil    = Environment.TickCount64 + 15000;
-            if (C.KeyboundBrawlerAutoQueue)
+            if (KeyboundBrawlerAutoQueue)
             {
                 matchesPlayed++;
             }
@@ -151,7 +152,7 @@ internal static unsafe class KeyboundBrawlerAutomation
             return;
         }
 
-        var mgp = inventory->GetInventoryItemCount(MgpItemId, false, false, false);
+        var mgp = (int)inventory->GetGoldSaucerCoin();
         var mgc = inventory->GetInventoryItemCount(MgcItemId, false, false, false);
         var gainedMgp = lastMgp < 0
                                 ? 0
@@ -228,7 +229,7 @@ internal static unsafe class KeyboundBrawlerAutomation
         var agentModule = AgentModule.Instance();
         var hud = agentModule == null
                           ? null
-                          : agentModule->GetAgentByInternalId((AgentId)397);
+                          : agentModule->GetAgentByInternalId(AgentId.KTGHud);
         if (hud == null)
         {
             pendingEntityId = 0;
@@ -398,21 +399,18 @@ internal static unsafe class KeyboundBrawlerAutomation
     {
         var result = (AtkUnitBase*)Svc.GameGui.GetAddonByName("KTGResult")
                                       .Address;
-        if (result != null && result->IsReady && result->IsVisible && AgentHelper.IsAddonOwnedBy(result, AgentId.KTGResult))
+        if (KeyboundBrawlerAutoQueue &&
+            result != null && result->IsReady && result->IsVisible && AgentHelper.IsAddonOwnedBy(result, AgentId.KTGResult))
         {
-            if (C.KeyboundBrawlerAutoQueue)
-            {
-                queueFlowActive = true;
-                YesAlready.SyncForGameActivity(true);
-            }
-
-            QueueStatus = AddonButton.TryClick(result, ResultCloseButtonId)
+            queueFlowActive = true;
+            YesAlready.SyncForGameActivity(true);
+            BrawlerStatus = AddonButton.TryClick(result, ResultCloseButtonId)
                                   ? "Closing Brawler result"
                                   : "Waiting for result close button";
             return;
         }
 
-        if (!C.KeyboundBrawlerAutoQueue)
+        if (!KeyboundBrawlerAutoQueue)
         {
             queueFlowActive = queueRequested = queueAcceptClicked = false;
             awaitingQueueDialogue = false;
@@ -431,14 +429,13 @@ internal static unsafe class KeyboundBrawlerAutomation
             queueRetryAt = 0;
             nextQueueAt = Environment.TickCount64 + RequeueDelayMs;
             StopQueuePath();
-            QueueStatus = "Queued or entering Brawler";
+            BrawlerStatus = "Queued or entering Brawler";
             return;
         }
 
         if (!queueRequested && GetAutoQueueStopMessage() is { } stopMessage)
         {
-            C.KeyboundBrawlerAutoQueue = false;
-            C.Save();
+            KeyboundBrawlerAutoQueue = false;
             Svc.Chat.Print(stopMessage);
             return;
         }
@@ -446,7 +443,9 @@ internal static unsafe class KeyboundBrawlerAutomation
         var now = Environment.TickCount64;
         if (queueRequested)
         {
-            if (SelectYesnoHelper.TryGetVisible(out var yesno) &&
+            if (!DutyConfirmHelper.IsQueued() &&
+                Svc.Targets.Target?.BaseId == QueueNpcBaseId &&
+                SelectYesnoHelper.TryGetVisible(out var yesno) &&
                 !SelectYesnoHelper.IsBlockedSystemPrompt(yesno) &&
                 SelectYesnoHelper.HasYesnoButtons(yesno))
             {
@@ -456,7 +455,7 @@ internal static unsafe class KeyboundBrawlerAutomation
                     SelectYesnoHelper.PressYes(yesno);
                 }
 
-                QueueStatus = "Confirming queue prompt";
+                BrawlerStatus = "Confirming queue prompt";
                 return;
             }
 
@@ -468,7 +467,7 @@ internal static unsafe class KeyboundBrawlerAutomation
                     queueAcceptClicked = DutyConfirmHelper.TryCommence();
                 }
 
-                QueueStatus = queueAcceptClicked ? "Duty accepted - waiting to enter" : "Waiting for duty confirmation";
+                BrawlerStatus = queueAcceptClicked ? "Duty accepted - waiting to enter" : "Waiting for duty confirmation";
                 return;
             }
 
@@ -484,7 +483,7 @@ internal static unsafe class KeyboundBrawlerAutomation
 
             if (state == ContentsFinderQueueState.Ready)
             {
-                QueueStatus = "Waiting for duty confirmation";
+                BrawlerStatus = "Waiting for duty confirmation";
                 return;
             }
 
@@ -492,11 +491,11 @@ internal static unsafe class KeyboundBrawlerAutomation
             {
                 queueFlowActive = queueRequested = queueAcceptClicked = false;
                 queueRetryAt = now + RequeueDelayMs;
-                QueueStatus = "Queue ended - retrying";
+                BrawlerStatus = "Queue ended - retrying";
                 return;
             }
 
-            QueueStatus = "Queued or entering Brawler";
+            BrawlerStatus = "Queued or entering Brawler";
             return;
         }
 
@@ -506,7 +505,7 @@ internal static unsafe class KeyboundBrawlerAutomation
             queueFlowActive = false;
             awaitingQueueDialogue = false;
             StopQueuePath();
-            QueueStatus = "Queued or entering Brawler";
+            BrawlerStatus = "Queued or entering Brawler";
             return;
         }
         if (awaitingQueueDialogue)
@@ -523,11 +522,11 @@ internal static unsafe class KeyboundBrawlerAutomation
                     queueRequested = true;
                     queueAcceptClicked = false;
                     queueRetryAt          = now + 30000;
-                    QueueStatus           = "Entry accepted - waiting for queue";
+                    BrawlerStatus           = "Entry accepted - waiting for queue";
                 }
                 else
                 {
-                    QueueStatus = "Entry button unavailable";
+                    BrawlerStatus = "Entry button unavailable";
                 }
 
                 return;
@@ -535,7 +534,7 @@ internal static unsafe class KeyboundBrawlerAutomation
 
             if (now < queueDialogueDeadline)
             {
-                QueueStatus = "Waiting for entry dialogue";
+                BrawlerStatus = "Waiting for entry dialogue";
                 return;
             }
 
@@ -545,7 +544,7 @@ internal static unsafe class KeyboundBrawlerAutomation
 
         if (now < queueRetryAt)
         {
-            QueueStatus = "Waiting before queue retry";
+            BrawlerStatus = "Waiting before queue retry";
             return;
         }
 
@@ -557,7 +556,7 @@ internal static unsafe class KeyboundBrawlerAutomation
             }
 
             queueFlowActive = false;
-            QueueStatus = "Waiting before next Brawler queue";
+            BrawlerStatus = "Waiting before next Brawler queue";
             return;
         }
 
@@ -566,7 +565,7 @@ internal static unsafe class KeyboundBrawlerAutomation
         {
             queueFlowActive = false;
             StopQueuePath();
-            QueueStatus = "Entry NPC is not loaded";
+            BrawlerStatus = "Entry NPC is not loaded";
             return;
         }
 
@@ -574,7 +573,7 @@ internal static unsafe class KeyboundBrawlerAutomation
         YesAlready.SyncForGameActivity(true);
         if (!Player.Interactable)
         {
-            QueueStatus = "Waiting until player can interact";
+            BrawlerStatus = "Waiting until player can interact";
             return;
         }
 
@@ -585,7 +584,7 @@ internal static unsafe class KeyboundBrawlerAutomation
                 Svc.Targets.Target = npc;
             }
 
-            QueueStatus = "Targeting entry NPC";
+            BrawlerStatus = "Targeting entry NPC";
             return;
         }
 
@@ -593,13 +592,13 @@ internal static unsafe class KeyboundBrawlerAutomation
         {
             if (!Vnavmesh.IsInstalled)
             {
-                QueueStatus = "Move closer to entry NPC (vnavmesh unavailable)";
+                BrawlerStatus = "Move closer to entry NPC (vnavmesh unavailable)";
                 return;
             }
 
             if (Vnavmesh.IsMoving())
             {
-                QueueStatus = ownsQueuePath
+                BrawlerStatus = ownsQueuePath
                                       ? "Moving to entry NPC"
                                       : "Waiting for current navigation";
                 return;
@@ -614,12 +613,12 @@ internal static unsafe class KeyboundBrawlerAutomation
             if (!Vnavmesh.CanStartPathfind())
             {
                 Vnavmesh.TryEnsureNavMeshLoading();
-                QueueStatus = "Waiting for navigation mesh";
+                BrawlerStatus = "Waiting for navigation mesh";
                 return;
             }
 
             ownsQueuePath = Vnavmesh.TryMoveTo(npc.Position, false, 1f);
-            QueueStatus = ownsQueuePath
+            BrawlerStatus = ownsQueuePath
                                   ? "Moving to entry NPC"
                                   : "Could not path to entry NPC";
             return;
@@ -630,11 +629,11 @@ internal static unsafe class KeyboundBrawlerAutomation
         {
             awaitingQueueDialogue = true;
             queueDialogueDeadline = now + 8000;
-            QueueStatus           = "Waiting for entry dialogue";
+            BrawlerStatus           = "Waiting for entry dialogue";
         }
         else
         {
-            QueueStatus = "Interacting with entry NPC";
+            BrawlerStatus = "Interacting with entry NPC";
         }
     }
 
@@ -663,7 +662,7 @@ internal static unsafe class KeyboundBrawlerAutomation
         var director = framework == null
                                ? null
                                : framework->GetInstanceContentDirector();
-        return director != null && *((byte*)director + 0xDCE) == 23
+        return director != null && director->InstanceContentType == InstanceContentType.KeyboundBrawler
                        ? (nint)director
                        : 0;
     }

@@ -7,13 +7,13 @@ internal static class CoreZh
 {
     public static readonly Dictionary<string, string> Entries = new()
     {
-        ["Enable"] = "启用",
 
         // Sidebar
         ["MACHINES"] = "街机",
         ["GATES"] = "机遇任务",
         ["OTHER GAMES"] = "其他游戏",
         ["Out on a Limb"] = "孤树无援",
+        ["The Finer Miner"] = "矿山大师",
         ["Cuff-a-Cur"] = "重击伽美什",
         ["Slice is Right"] = "快刀斩魔",
         ["Wind Blows"] = "喷风中的幸存者",
@@ -27,7 +27,15 @@ internal static class CoreZh
         ["Stats"] = "统计",
         ["About"] = "关于",
         ["Debug"] = "调试",
-        ["Saucy theme"] = "Saucy 主题",
+        ["Home"] = "主页",
+        ["Settings"] = "设置",
+        ["Play"] = "对局",
+        ["Status"] = "状态",
+        ["Minigames"] = "小游戏",
+        ["Stop all automation"] = "停止所有自动化",
+        ["+{0} this session"] = "本次会话 +{0}",
+        ["Expand menu"] = "展开菜单",
+        ["Collapse menu"] = "收起菜单",
         ["Designed by Wah"] = "由 Wah 设计",
         ["Language"] = "语言",
         ["Automatic"] = "自动",

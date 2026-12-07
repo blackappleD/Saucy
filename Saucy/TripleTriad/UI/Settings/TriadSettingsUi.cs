@@ -2,7 +2,6 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility.Raii;
-using Lumina.Excel.Sheets;
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -14,43 +13,49 @@ internal static class TriadSettingsUi
 {
     private static int DraftMatchCount = 1;
 
-    public static void Draw()
+    public static void SetEnabled(bool enabled)
     {
-        DraftMatchCount = Math.Max(1, C.TriadMatchCount);
-        var runTargetNpc = TriadRunTarget.Resolve();
-
-        var enabled = TriadRunSession.ModuleEnabled;
-        if (ImGui.Checkbox(Loc.T("Enable"), ref enabled))
+        if (enabled && !TriadNpcProximity.IsRelevantTriadNpcNearby())
         {
-            if (enabled && !TriadNpcProximity.IsRelevantTriadNpcNearby())
-            {
-                var npcName = TriadNpcProximity.ResolveTriadNpcForProximityCheck()?.Name;
-                DuoLog.Warning(string.IsNullOrEmpty(npcName)
-                    ? Loc.T("No Triple Triad NPC nearby. Move closer to the NPC you want to play.")
-                    : Loc.T("No Triple Triad NPC nearby ({0}). Move closer to the NPC you want to play.", npcName));
-            }
-            else
-            {
-                TriadRunSession.ModuleEnabled = enabled;
-                if (enabled)
-                {
-                    CommitDraftMatchCount();
-                    GoldSaucerArcadeMachineHelper.DisableConflictingModules();
-                    TriadRunSession.BeginAutomationSession();
-                    TriadCardFarmSession.SyncDisplay(runTargetNpc);
-                    TriadAutomator.RunModule();
-                }
-                else
-                {
-                    TriadCardFarmSession.DeactivateSession(clearProgress: true);
-                }
-            }
+            var npcName = TriadNpcProximity.ResolveTriadNpcForProximityCheck()?.Name;
+            DuoLog.Warning(string.IsNullOrEmpty(npcName)
+                ? Loc.T("No Triple Triad NPC nearby. Move closer to the NPC you want to play.")
+                : Loc.T("No Triple Triad NPC nearby ({0}). Move closer to the NPC you want to play.", npcName));
+            return;
         }
 
-        ImGui.SameLine();
-        ImGuiComponents.HelpMarker(
-            Loc.T("Accepts match invites, selects a deck, and plays through rematches. Turn on before or during match prep."));
+        TriadRunSession.ModuleEnabled = enabled;
+        if (enabled)
+        {
+            GoldSaucerArcadeMachineHelper.DisableConflictingModules();
+            TriadRunSession.BeginAutomationSession();
+            TriadCardFarmSession.SyncDisplay(TriadRunTarget.Resolve());
+            TriadAutomator.RunModule();
+        }
+        else
+        {
+            TriadCardFarmSession.DeactivateSession(clearProgress: true);
+        }
+    }
 
+    public static void DrawPlay()
+    {
+        DraftMatchCount = Math.Max(1, C.TriadMatchCount);
+
+        SaucyTheme.DrawCard(Loc.T("Run mode"), null, DrawRunModeBody);
+        SaucyTheme.DrawCard(Loc.T("Options"), null, DrawOptionsBody);
+        SaucyTheme.DrawCard(Loc.T("Notifications"), null, DrawNotificationsBody);
+        SaucyTheme.DrawCard(Loc.T("Dependencies"), Loc.T("Optional integrations"), DrawDependencies);
+    }
+
+    public static void DrawDeck()
+    {
+        SaucyTheme.DrawCard(Loc.T("Deck"), null, DrawDeckBody);
+        SaucyTheme.DrawCard(Loc.T("Cache"), null, TriadCacheSettingsUi.Draw);
+    }
+
+    private static void DrawOptionsBody()
+    {
         var autoOpen = C.OpenAutomatically;
         if (ImGui.Checkbox(Loc.T("Open window when challenging an NPC"), ref autoOpen))
         {
@@ -78,14 +83,6 @@ internal static class TriadSettingsUi
         ImGui.SameLine();
         ImGuiComponents.HelpMarker(
             Loc.T("Uses Triple Triad card items in your inventory that aren't in your collection yet, once triad automation is idle."));
-
-        ImGui.Dummy(new(0, 4));
-
-        SaucyTheme.DrawCard(Loc.T("Deck"), null, DrawDeckBody);
-        SaucyTheme.DrawCard(Loc.T("Run mode"), null, DrawRunModeBody);
-        SaucyTheme.DrawCard(Loc.T("Travel"), Loc.T("Map navigation"), DrawTravelMount);
-        SaucyTheme.DrawCard(Loc.T("Notifications"), null, DrawNotificationsBody);
-        SaucyTheme.DrawCard(Loc.T("Dependencies"), Loc.T("Optional integrations"), DrawDependencies);
     }
 
     private static void DrawDeckOptimizerSettings()
@@ -483,7 +480,7 @@ internal static class TriadSettingsUi
             Loc.T("Logs out of the game when a run finishes: fixed match count reaches zero, card drop mode triggers, or card farm completes."));
     }
 
-    private static void CommitDraftMatchCount()
+    public static void CommitDraftMatchCount()
     {
         if (!TriadRunSession.PlayXTimes)
         {
@@ -561,81 +558,13 @@ internal static class TriadSettingsUi
         PluginDependenciesUi.Draw(
             Loc.T("Optional plugins for pathing to NPCs on the map, teleporting when needed, and starting unlock quests from Saucy."),
             [
+                PluginDependenciesUi.MappingTheRealmPlugin(
+                    Loc.T("Travels to Triple Triad NPCs from Saucy map links, including teleports. Needs vnavmesh.")),
                 PluginDependenciesUi.Vnavmesh(
-                    Loc.T("Walk to Triple Triad NPCs from Saucy map links after you arrive in the zone.")),
-                PluginDependenciesUi.LifestreamPlugin(
-                    Loc.T("Teleport to the nearest aetheryte before pathing when the NPC is far away or in another zone.")),
+                    Loc.T("Finds the walking paths MappingTheRealm uses.")),
                 PluginDependenciesUi.QuestionablePlugin(
                     Loc.T("Start Triple Triad unlock quests from Saucy card and NPC search."))
             ]);
-
-    private static void DrawTravelMount()
-    {
-        ImGui.TextWrapped(Loc.T("Mount used before vnavmesh pathing to Triple Triad NPCs."));
-        ImGui.Dummy(new(0, 4));
-
-        var selectedMountId = C.TriadCollection.TravelMountId;
-        ImGui.SetNextItemWidth(280f * ImGuiHelpers.GlobalScale);
-        using var mountCombo = ImRaii.Combo("##TriadTravelMount", GetTravelMountPreviewLabel(selectedMountId));
-        if (mountCombo)
-        {
-            if (ImGui.Selectable(Loc.T("Mount roulette"), selectedMountId == 0))
-            {
-                C.TriadCollection.TravelMountId = 0;
-                C.Save();
-            }
-
-            foreach (var mount in GetOwnedTravelMounts())
-            {
-                if (ImGui.Selectable(mount.Name, selectedMountId == mount.Id))
-                {
-                    C.TriadCollection.TravelMountId = mount.Id;
-                    C.Save();
-                }
-            }
-        }
-
-        ImGui.SameLine();
-        ImGuiComponents.HelpMarker(
-            Loc.T("Default uses the game's Mount Roulette general action. Pick a mount to always summon that one before map navigation."));
-    }
-
-    private static string GetTravelMountPreviewLabel(uint mountId)
-    {
-        if (mountId == 0)
-        {
-            return Loc.T("Mount roulette");
-        }
-
-        var mountSheet = Svc.Data.GetExcelSheet<Mount>();
-        var row = mountSheet?.GetRowOrDefault(mountId);
-        if (row == null)
-        {
-            return Loc.T("Mount #{0} (unavailable)", mountId);
-        }
-
-        var name = row.Value.Singular.ExtractText();
-        if (!TravelMountHelper.IsMountUnlocked(mountId))
-        {
-            return Loc.T("{0} (unavailable)", name);
-        }
-
-        return name;
-    }
-
-    private static (uint Id, string Name)[] GetOwnedTravelMounts()
-    {
-        var mountSheet = Svc.Data.GetExcelSheet<Mount>();
-
-        return
-        [
-            .. mountSheet
-                .Where(mount => mount.RowId != 0 && TravelMountHelper.IsMountUnlocked(mount.RowId))
-                .Select(mount => (Id: mount.RowId, Name: mount.Singular.ExtractText()))
-                .Where(mount => !string.IsNullOrWhiteSpace(mount.Name))
-                .OrderBy(mount => mount.Name, StringComparer.OrdinalIgnoreCase)
-        ];
-    }
 
     private static void DrawDeckOptimizerStatus()
     {
