@@ -386,4 +386,67 @@
   <data name="BellTripHelp" xml:space="preserve">
     <value>Needs AutoRetainer. Only when the next GATE is at least 10 minutes away: finishes the current round, MappingTheRealm walks you to the nearest city summoning bell, AutoRetainer handles your retainers, then you return to the Gold Saucer.</value>
   </data>
+  <data name="SwingThePickaxe" xml:space="preserve">
+    <value>swing the pickaxe</value>
+  </data>
+  <data name="WalkUpToTheFinerMinerMachineSetHowManyGamesToPlayAndSaucyRun" xml:space="preserve">
+    <value>Walk up to the Finer Miner machine, set how many games to play, and Saucy runs them.</value>
+  </data>
+  <data name="LookingForEntryNPC" xml:space="preserve">
+    <value>Looking for entry NPC</value>
+  </data>
+  <data name="EntryNPCIsNotLoaded" xml:space="preserve">
+    <value>Entry NPC is not loaded</value>
+  </data>
+  <data name="WaitingUntilPlayerCanInteract" xml:space="preserve">
+    <value>Waiting until player can interact</value>
+  </data>
+  <data name="TargetingEntryNPC" xml:space="preserve">
+    <value>Targeting entry NPC</value>
+  </data>
+  <data name="MoveCloserToEntryNPCMappingTheRealmUnavailable" xml:space="preserve">
+    <value>Move closer to entry NPC (MappingTheRealm unavailable)</value>
+  </data>
+  <data name="MovingToEntryNPC" xml:space="preserve">
+    <value>Moving to entry NPC</value>
+  </data>
+  <data name="InteractingWithEntryNPC" xml:space="preserve">
+    <value>Interacting with entry NPC</value>
+  </data>
+  <data name="WaitingForEntryDialogue" xml:space="preserve">
+    <value>Waiting for entry dialogue</value>
+  </data>
+  <data name="EntryAcceptedWaitingForQueue" xml:space="preserve">
+    <value>Entry accepted - waiting for queue</value>
+  </data>
+  <data name="EntryButtonUnavailable" xml:space="preserve">
+    <value>Entry button unavailable</value>
+  </data>
+  <data name="QueuedOrEnteringBrawler" xml:space="preserve">
+    <value>Queued or entering Brawler</value>
+  </data>
+  <data name="WaitingForDutyConfirmation" xml:space="preserve">
+    <value>Waiting for duty confirmation</value>
+  </data>
+  <data name="ConfirmingQueuePrompt" xml:space="preserve">
+    <value>Confirming queue prompt</value>
+  </data>
+  <data name="DutyAcceptedWaitingToEnter" xml:space="preserve">
+    <value>Duty accepted - waiting to enter</value>
+  </data>
+  <data name="QueueEndedRetrying" xml:space="preserve">
+    <value>Queue ended - retrying</value>
+  </data>
+  <data name="WaitingBeforeQueueRetry" xml:space="preserve">
+    <value>Waiting before queue retry</value>
+  </data>
+  <data name="WaitingBeforeNextBrawlerQueue" xml:space="preserve">
+    <value>Waiting before next Brawler queue</value>
+  </data>
+  <data name="ClosingBrawlerResult" xml:space="preserve">
+    <value>Closing Brawler result</value>
+  </data>
+  <data name="WaitingForResultCloseButton" xml:space="preserve">
+    <value>Waiting for result close button</value>
+  </data>
 </root>

@@ -533,4 +533,10 @@
   <data name="YouAlreadyHaveEveryCardFromThisNPCUncheckMissingCardsOnlyOrC" xml:space="preserve">
     <value>你已持有此 NPC 的所有卡片。請取消勾選「僅限缺少的卡片」或選擇其他 NPC。</value>
   </data>
+  <data name="RegisterWonCardsAutomatically" xml:space="preserve">
+    <value>自動登記贏得的卡牌</value>
+  </data>
+  <data name="UsesTripleTriadCardItemsInYourInventoryThatArenTInYourCollec" xml:space="preserve">
+    <value>幻卡自動化閒置時，自動使用背包中尚未登記到收藏的九宮幻卡道具。</value>
+  </data>
 </root>

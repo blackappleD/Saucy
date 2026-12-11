@@ -194,4 +194,7 @@
   <data name="SaucyBrawlerGoTravelToTheKeyboundBrawlerEntryNPC" xml:space="preserve">
     <value>/saucy brawler go → 前往 Keybound Brawler 报名 NPC</value>
   </data>
+  <data name="TheFinerMiner" xml:space="preserve">
+    <value>矿山大师</value>
+  </data>
 </root>

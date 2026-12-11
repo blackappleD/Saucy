@@ -534,4 +534,10 @@ Saucy 无法寻路前往。</value>
   <data name="YouAlreadyHaveEveryCardFromThisNPCUncheckMissingCardsOnlyOrC" xml:space="preserve">
     <value>你已拥有该 NPC 的全部卡牌。请取消勾选“仅缺少的卡牌”或选择其他 NPC。</value>
   </data>
+  <data name="RegisterWonCardsAutomatically" xml:space="preserve">
+    <value>自动登记赢得的卡牌</value>
+  </data>
+  <data name="UsesTripleTriadCardItemsInYourInventoryThatArenTInYourCollec" xml:space="preserve">
+    <value>幻卡自动化空闲时，自动使用背包中尚未登记到收藏的九宫幻卡道具。</value>
+  </data>
 </root>

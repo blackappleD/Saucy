@@ -386,4 +386,67 @@
   <data name="BellTripHelp" xml:space="preserve">
     <value>需要 AutoRetainer。僅在下一場機遇任務至少還有 10 分鐘時：先打完目前這一局，MappingTheRealm 帶你前往最近的城市傳喚鈴，由 AutoRetainer 處理雇員，然後返回金碟遊樂場。</value>
   </data>
+  <data name="SwingThePickaxe" xml:space="preserve">
+    <value>揮鎬挖礦</value>
+  </data>
+  <data name="WalkUpToTheFinerMinerMachineSetHowManyGamesToPlayAndSaucyRun" xml:space="preserve">
+    <value>走到採礦達人機台旁，設定要玩的局數，Saucy 會自動完成。</value>
+  </data>
+  <data name="LookingForEntryNPC" xml:space="preserve">
+    <value>正在尋找報名 NPC</value>
+  </data>
+  <data name="EntryNPCIsNotLoaded" xml:space="preserve">
+    <value>報名 NPC 尚未載入</value>
+  </data>
+  <data name="WaitingUntilPlayerCanInteract" xml:space="preserve">
+    <value>等待角色可以互動</value>
+  </data>
+  <data name="TargetingEntryNPC" xml:space="preserve">
+    <value>正在選取報名 NPC</value>
+  </data>
+  <data name="MoveCloserToEntryNPCMappingTheRealmUnavailable" xml:space="preserve">
+    <value>請靠近報名 NPC（MappingTheRealm 無法使用）</value>
+  </data>
+  <data name="MovingToEntryNPC" xml:space="preserve">
+    <value>正在前往報名 NPC</value>
+  </data>
+  <data name="InteractingWithEntryNPC" xml:space="preserve">
+    <value>正在與報名 NPC 互動</value>
+  </data>
+  <data name="WaitingForEntryDialogue" xml:space="preserve">
+    <value>等待報名對話框</value>
+  </data>
+  <data name="EntryAcceptedWaitingForQueue" xml:space="preserve">
+    <value>已報名，等待排隊</value>
+  </data>
+  <data name="EntryButtonUnavailable" xml:space="preserve">
+    <value>報名按鈕無法使用</value>
+  </data>
+  <data name="QueuedOrEnteringBrawler" xml:space="preserve">
+    <value>排隊中或正在進入小遊戲</value>
+  </data>
+  <data name="WaitingForDutyConfirmation" xml:space="preserve">
+    <value>等待任務確認</value>
+  </data>
+  <data name="ConfirmingQueuePrompt" xml:space="preserve">
+    <value>正在確認排隊提示</value>
+  </data>
+  <data name="DutyAcceptedWaitingToEnter" xml:space="preserve">
+    <value>已確認，等待進入</value>
+  </data>
+  <data name="QueueEndedRetrying" xml:space="preserve">
+    <value>排隊已結束，正在重試</value>
+  </data>
+  <data name="WaitingBeforeQueueRetry" xml:space="preserve">
+    <value>等待後重新排隊</value>
+  </data>
+  <data name="WaitingBeforeNextBrawlerQueue" xml:space="preserve">
+    <value>等待下一次排隊</value>
+  </data>
+  <data name="ClosingBrawlerResult" xml:space="preserve">
+    <value>正在關閉結算介面</value>
+  </data>
+  <data name="WaitingForResultCloseButton" xml:space="preserve">
+    <value>等待結算介面關閉按鈕</value>
+  </data>
 </root>

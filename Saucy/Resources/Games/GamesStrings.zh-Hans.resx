@@ -368,4 +368,85 @@
   <data name="BellTripHelp" xml:space="preserve">
     <value>需要 AutoRetainer。仅在下一场机遇任务至少还有 10 分钟时：先打完当前这一局，MappingTheRealm 带你前往最近的城市传唤铃，由 AutoRetainer 处理雇员，然后返回金碟游乐场。</value>
   </data>
+  <data name="SwingThePickaxe" xml:space="preserve">
+    <value>挥镐挖矿</value>
+  </data>
+  <data name="WalkUpToTheFinerMinerMachineSetHowManyGamesToPlayAndSaucyRun" xml:space="preserve">
+    <value>走到矿山大师街机旁，设置要玩的局数，Saucy 会自动完成。</value>
+  </data>
+  <data name="LookingForEntryNPC" xml:space="preserve">
+    <value>正在寻找报名 NPC</value>
+  </data>
+  <data name="EntryNPCIsNotLoaded" xml:space="preserve">
+    <value>报名 NPC 尚未加载</value>
+  </data>
+  <data name="WaitingUntilPlayerCanInteract" xml:space="preserve">
+    <value>等待角色可以交互</value>
+  </data>
+  <data name="TargetingEntryNPC" xml:space="preserve">
+    <value>正在选中报名 NPC</value>
+  </data>
+  <data name="MoveCloserToEntryNPCMappingTheRealmUnavailable" xml:space="preserve">
+    <value>请靠近报名 NPC（MappingTheRealm 不可用）</value>
+  </data>
+  <data name="MovingToEntryNPC" xml:space="preserve">
+    <value>正在前往报名 NPC</value>
+  </data>
+  <data name="InteractingWithEntryNPC" xml:space="preserve">
+    <value>正在与报名 NPC 交互</value>
+  </data>
+  <data name="WaitingForEntryDialogue" xml:space="preserve">
+    <value>等待报名对话框</value>
+  </data>
+  <data name="EntryAcceptedWaitingForQueue" xml:space="preserve">
+    <value>已报名，等待排队</value>
+  </data>
+  <data name="EntryButtonUnavailable" xml:space="preserve">
+    <value>报名按钮不可用</value>
+  </data>
+  <data name="QueuedOrEnteringBrawler" xml:space="preserve">
+    <value>排队中或正在进入小游戏</value>
+  </data>
+  <data name="WaitingForDutyConfirmation" xml:space="preserve">
+    <value>等待任务确认</value>
+  </data>
+  <data name="ConfirmingQueuePrompt" xml:space="preserve">
+    <value>正在确认排队提示</value>
+  </data>
+  <data name="DutyAcceptedWaitingToEnter" xml:space="preserve">
+    <value>已确认，等待进入</value>
+  </data>
+  <data name="QueueEndedRetrying" xml:space="preserve">
+    <value>排队已结束，正在重试</value>
+  </data>
+  <data name="WaitingBeforeQueueRetry" xml:space="preserve">
+    <value>等待后重新排队</value>
+  </data>
+  <data name="WaitingBeforeNextBrawlerQueue" xml:space="preserve">
+    <value>等待下一次排队</value>
+  </data>
+  <data name="ClosingBrawlerResult" xml:space="preserve">
+    <value>正在关闭结算界面</value>
+  </data>
+  <data name="WaitingForResultCloseButton" xml:space="preserve">
+    <value>等待结算界面关闭按钮</value>
+  </data>
+  <data name="CashOutAfterRounds" xml:space="preserve">
+    <value>赢得多少轮后兑现</value>
+  </data>
+  <data name="DoublesDownUntilThisManyRoundsHaveBeenWonInOneGameThenTakesT" xml:space="preserve">
+    <value>在一局中持续双倍下注，直到赢满该轮数后领取奖励。</value>
+  </data>
+  <data name="HowWideTheHitZoneIsAssumedToBeAMissRulesOutHalfThisMuchOnEac" xml:space="preserve">
+    <value>假定的命中区域宽度。未命中时会在两侧各排除该值一半的范围。如果每轮都没有任何命中，请调低此值。</value>
+  </data>
+  <data name="NoFinerMinerMachineNearbyMoveCloserToTheMachine" xml:space="preserve">
+    <value>附近没有矿山大师街机，请靠近街机。</value>
+  </data>
+  <data name="RunsAutomaticallyWhenEnabledAtTheFinerMinerMachine" xml:space="preserve">
+    <value>在矿山大师街机旁启用后自动运行。</value>
+  </data>
+  <data name="ThisGameIsHarderThanOutOnALimbSoFailingIsMoreLikelyItRunsUnt" xml:space="preserve">
+    <value>这个游戏比孤树无援更难，失败的可能性更大。它会一直运行直到兑现奖励或失败，在泰坦难度下失败的次数很可能多于成功。</value>
+  </data>
 </root>

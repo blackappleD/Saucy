@@ -534,4 +534,10 @@ Saucy cannot path there.</value>
   <data name="YouAlreadyHaveEveryCardFromThisNPCUncheckMissingCardsOnlyOrC" xml:space="preserve">
     <value>You already have every card from this NPC. Uncheck "Missing cards only" or choose a different NPC.</value>
   </data>
+  <data name="RegisterWonCardsAutomatically" xml:space="preserve">
+    <value>Register won cards automatically</value>
+  </data>
+  <data name="UsesTripleTriadCardItemsInYourInventoryThatArenTInYourCollec" xml:space="preserve">
+    <value>Uses Triple Triad card items in your inventory that aren't in your collection yet, once triad automation is idle.</value>
+  </data>
 </root>
