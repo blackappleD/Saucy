@@ -4,6 +4,7 @@ namespace Saucy.TripleTriad.UI;
 
 public class UIStateTriadCard : IEquatable<UIStateTriadCard>
 {
+    public int cardId;
     public bool isLocked;
     public bool isPresent;
     public byte numD;
@@ -22,6 +23,7 @@ public class UIStateTriadCard : IEquatable<UIStateTriadCard>
         (isPresent == other.isPresent) &&
         (isLocked == other.isLocked) &&
         (owner == other.owner) &&
+        (cardId == other.cardId) &&
         (texturePath == other.texturePath);
 
     public override string ToString()
@@ -52,6 +54,11 @@ public class UIStateTriadCard : IEquatable<UIStateTriadCard>
             return ctx.cards.hiddenCard;
         }
 
+        if (cardId > 0 && ctx.cards.FindById(cardId) is { } card)
+        {
+            return card;
+        }
+
         var cardType = GameDataLoader.ConvertToTriadType(type);
         var cardRarity = GameDataLoader.ConvertToTriadRarity(rarity);
 
@@ -70,7 +77,8 @@ public class UIStateTriadGame : IEquatable<UIStateTriadGame>
     public UIStateTriadCard[] redDeck = new UIStateTriadCard[5];
     public List<string> redPlayerDesc = [];
     public List<string> rules = [];
-    public bool turnBannerVisible;
+    public bool animationPending;
+    public int forcedSlot = -1;
 
     public bool Equals(UIStateTriadGame? other)
     {
@@ -79,7 +87,7 @@ public class UIStateTriadGame : IEquatable<UIStateTriadGame>
             return false;
         }
 
-        if (move != other.move || isPlayerTurn != other.isPlayerTurn || turnBannerVisible != other.turnBannerVisible)
+        if (move != other.move || isPlayerTurn != other.isPlayerTurn || animationPending != other.animationPending || forcedSlot != other.forcedSlot)
         {
             return false;
         }
@@ -123,7 +131,9 @@ public class UIStateTriadGame : IEquatable<UIStateTriadGame>
         return true;
     }
 
-    public TriadNpc? ToTriadNpc(GameUIParser ctx)
+    public TriadNpc? ToTriadNpc(GameUIParser ctx) => TriadTargetNpc.FromActiveMatch() ?? ToTriadNpcByName(ctx);
+
+    private TriadNpc? ToTriadNpcByName(GameUIParser ctx)
     {
         TriadNpc? resultOb = null;
         var canLogError = false;
@@ -193,7 +203,11 @@ public class UIStateTriadGame : IEquatable<UIStateTriadGame>
                 ETriadCardOwner.Unknown;
         }
 
-        if (TriadTurnState.IsForcedCardPickPhase(move))
+        if (TriadTurnState.IsForcedCardPickPhase(move) && forcedSlot is >= 0 and < 5 && blueDeck[forcedSlot].isPresent)
+        {
+            screenOb.forcedBlueCard = blueDeck[forcedSlot].ToTriadCard(ctx, markFailed);
+        }
+        else if (TriadTurnState.IsForcedCardPickPhase(move))
         {
             for (var idx = 0; idx < blueDeck.Length; idx++)
             {
@@ -220,7 +234,7 @@ public class UIStateTriadGame : IEquatable<UIStateTriadGame>
             return TriadBoardScanner.ETurnState.Waiting;
         }
 
-        if (TriadTurnState.IsBoardPickPhase(move) && turnBannerVisible)
+        if (TriadTurnState.IsBoardPickPhase(move) && animationPending)
         {
             return TriadBoardScanner.ETurnState.Waiting;
         }

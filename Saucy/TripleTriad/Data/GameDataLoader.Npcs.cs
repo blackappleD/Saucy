@@ -454,7 +454,65 @@ public partial class GameDataLoader
         foreach (var npc in TriadNpcDB.Get().npcs)
         {
             npc?.Name = FixNameCasing(npc.Name, excludedList);
+            npc?.ClientName = npc.Name;
         }
+    }
+
+    private static readonly string[] NameCasingExclusions = ["the", "goe", "van", "des", "sas", "yae", "tol", "der", "rem"];
+
+    // In place: running sessions hold references to these objects.
+    public static void ApplyNameLanguage()
+    {
+        if (dataLoader?.IsDataReady != true)
+        {
+            return;
+        }
+
+        var language = ResolveSheetLanguage(Resources.Localization.Current);
+        var cardNames = Svc.Data.GetExcelSheet<TripleTriadCard>(language);
+        foreach (var card in TriadCardDB.Get().cards)
+        {
+            if (card != null && cardNames.GetRowOrDefault((uint)card.Id) is { } row)
+            {
+                card.Name = FixNameCasing(row.Name.ToString(), NameCasingExclusions);
+            }
+        }
+
+        var npcNames = Svc.Data.GetExcelSheet<ENpcResident>(language);
+        foreach (var npc in TriadNpcDB.Get().npcs)
+        {
+            if (npc != null && npcNames.GetRowOrDefault(npc.ENpcId) is { } row)
+            {
+                npc.Name = FixNameCasing(row.Singular.ToString(), NameCasingExclusions);
+                npc.OnNameUpdated();
+            }
+        }
+
+        var ruleNames = Svc.Data.GetExcelSheet<TripleTriadRule>(language);
+        var mods = TriadGameModifierDB.Get().mods;
+        for (var idx = 0; idx < mods.Count && idx < ruleLogicToLuminaMap.Length; idx++)
+        {
+            mods[idx].DisplayName = ruleNames.GetRowOrDefault(ruleLogicToLuminaMap[idx])?.Name.ToString() ?? mods[idx].DisplayName;
+        }
+    }
+
+    // Regional clients only ship their own language sheets.
+    private static Dalamud.Game.ClientLanguage ResolveSheetLanguage(System.Globalization.CultureInfo culture)
+    {
+        var client = Svc.ClientState.ClientLanguage;
+        if (client is not (Dalamud.Game.ClientLanguage.Japanese or Dalamud.Game.ClientLanguage.English or Dalamud.Game.ClientLanguage.German or Dalamud.Game.ClientLanguage.French))
+        {
+            return client;
+        }
+
+        return culture.TwoLetterISOLanguageName switch
+        {
+            "ja" => Dalamud.Game.ClientLanguage.Japanese,
+            "de" => Dalamud.Game.ClientLanguage.German,
+            "fr" => Dalamud.Game.ClientLanguage.French,
+            "en" => Dalamud.Game.ClientLanguage.English,
+            _ => client,
+        };
     }
 
     private static string NormalizeCardItemName(string itemName)

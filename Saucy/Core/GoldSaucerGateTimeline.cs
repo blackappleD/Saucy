@@ -1,4 +1,7 @@
 using Saucy.Framework;
+using Saucy.Resources.Chat;
+using Saucy.Resources.Core;
+using Saucy.Resources.Games;
 using System;
 using System.Diagnostics;
 
@@ -29,11 +32,11 @@ internal static class GoldSaucerGateTimeline
 
     public static readonly LocText[] Names =
     [
-            LocText.Of(ModuleDisplayNames.AirForceOne),
-            LocText.Of("Cliffhanger"),
-            LocText.Of("Leap of Faith"),
-            LocText.Of(ModuleDisplayNames.AnyWayTheWindBlows),
-            LocText.Of(ModuleDisplayNames.SliceIsRight)
+            LocText.Of(CoreStrings.ResourceManager, nameof(CoreStrings.AirForceOne)),
+            LocText.Of(GamesStrings.ResourceManager, nameof(GamesStrings.Cliffhanger)),
+            LocText.Of(GamesStrings.ResourceManager, nameof(GamesStrings.LeapOfFaith)),
+            LocText.Of(CoreStrings.ResourceManager, nameof(CoreStrings.AnyWayTheWindBlows)),
+            LocText.Of(CoreStrings.ResourceManager, nameof(CoreStrings.SliceIsRight))
     ];
 
     public static readonly Module.GateType[] GateTypes =
@@ -47,34 +50,34 @@ internal static class GoldSaucerGateTimeline
 
     private static readonly LocText[] CieldalaesRoutes =
     [
-            LocText.Of("Cieldalaes: Sea Route"),
-            LocText.Of("Cieldalaes: Cave Route"),
-            LocText.Of("Cieldalaes: River Route")
+            LocText.Of(GamesStrings.ResourceManager, nameof(GamesStrings.CieldalaesSeaRoute)),
+            LocText.Of(GamesStrings.ResourceManager, nameof(GamesStrings.CieldalaesCaveRoute)),
+            LocText.Of(GamesStrings.ResourceManager, nameof(GamesStrings.CieldalaesRiverRoute))
     ];
 
     private static readonly LocText[] SaucerRoutes =
     [
-            LocText.Of("Event Square Route"),
-            LocText.Of("Wonder Square Route"),
-            LocText.Of("Round Square Route")
+            LocText.Of(GamesStrings.ResourceManager, nameof(GamesStrings.EventSquareRoute)),
+            LocText.Of(GamesStrings.ResourceManager, nameof(GamesStrings.WonderSquareRoute)),
+            LocText.Of(GamesStrings.ResourceManager, nameof(GamesStrings.RoundSquareRoute))
     ];
 
     private static readonly LocText[] LeapStages =
     [
-            LocText.Of("The Fall of Belah'dia"),
-            LocText.Of("The Falling City of Nym"),
-            LocText.Of("Sylphstep")
+            LocText.Of(GamesStrings.ResourceManager, nameof(GamesStrings.TheFallOfBelahDia)),
+            LocText.Of(GamesStrings.ResourceManager, nameof(GamesStrings.TheFallingCityOfNym)),
+            LocText.Of(GamesStrings.ResourceManager, nameof(GamesStrings.Sylphstep))
     ];
 
-    private static long lastNotifiedSlot  = -1;
+    private static long lastNotifiedSlot = -1;
     private static long lastCheckedSecond = -1;
 
     static GoldSaucerGateTimeline()
     {
         Debug.Assert(GateTypes.Length == Names.Length);
-        Debug.Assert(Predict(0) is { Kind    : 0, Variant.Format: "Cieldalaes: Sea Route" });
-        Debug.Assert(Predict(14400) is { Kind: 1, Variant.Format: "Round Square" });
-        Debug.Assert(Predict(18000) is { Kind: 2, Variant.Format: "The Falling City of Nym" });
+        Debug.Assert(Predict(0) is { Kind: 0, Variant.English: "Cieldalaes: Sea Route" });
+        Debug.Assert(Predict(14400) is { Kind: 1, Variant.English: "Round Square" });
+        Debug.Assert(Predict(18000) is { Kind: 2, Variant.English: "The Falling City of Nym" });
         Debug.Assert(Predict(1200)
                             .Kind ==
                      3 &&
@@ -85,51 +88,51 @@ internal static class GoldSaucerGateTimeline
 
     public static TimelineGate Predict(long slot)
     {
-        var  x           = unchecked((uint)slot);
-        uint y           = 0, z = 0, w = 0;
-        var  gateDraw    = Next(ref x, ref y, ref z, ref w) % 100;
-        var  variantDraw = Next(ref x, ref y, ref z, ref w);
-        var  minute      = slot / SlotSeconds % 3;
+        var x = unchecked((uint)slot);
+        uint y = 0, z = 0, w = 0;
+        var gateDraw = Next(ref x, ref y, ref z, ref w) % 100;
+        var variantDraw = Next(ref x, ref y, ref z, ref w);
+        var minute = slot / SlotSeconds % 3;
 
         var kind = minute switch
-                   {
-                           0 => gateDraw < 32 ? 0 : gateDraw < 65 ? 1 : 2,
-                           1 => gateDraw < 45 ? 3 : gateDraw < 78 ? 4 : 0,
-                           _ => gateDraw < 12 ? 4 : gateDraw < 25 ? 2 : 0
-                   };
+        {
+            0 => gateDraw < 32 ? 0 : gateDraw < 65 ? 1 : 2,
+            1 => gateDraw < 45 ? 3 : gateDraw < 78 ? 4 : 0,
+            _ => gateDraw < 12 ? 4 : gateDraw < 25 ? 2 : 0
+        };
 
         var variant = kind switch
-                      {
-                              0 when minute == 1 => SaucerRoutes[variantDraw     % 3],
-                              0                  => CieldalaesRoutes[variantDraw % 3],
-                              1 => variantDraw % 14 < 7
-                                           ? LocText.Of("Round Square")
-                                           : LocText.Of("Wonder Square East"),
-                              2 => LeapStages[variantDraw % 27 / 9],
-                              _ => LocText.Of("Event Square")
-                      };
+        {
+            0 when minute == 1 => SaucerRoutes[variantDraw % 3],
+            0 => CieldalaesRoutes[variantDraw % 3],
+            1 => variantDraw % 14 < 7
+                         ? LocText.Of(GamesStrings.ResourceManager, nameof(GamesStrings.RoundSquare))
+                         : LocText.Of(GamesStrings.ResourceManager, nameof(GamesStrings.WonderSquareEast)),
+            2 => LeapStages[variantDraw % 27 / 9],
+            _ => LocText.Of(GamesStrings.ResourceManager, nameof(GamesStrings.EventSquare))
+        };
 
         var entry = kind switch
-                    {
-                            2      => 480,
-                            3 or 4 => 120,
-                            _      => 600
-                    };
+        {
+            2 => 480,
+            3 or 4 => 120,
+            _ => 600
+        };
 
         var progress = kind switch
-                       {
-                               3 => 75,
-                               4 => 270,
-                               _ => 0
-                       };
+        {
+            3 => 75,
+            4 => 270,
+            _ => 0
+        };
 
         return new TimelineGate(slot, kind, Names[kind], variant, entry, progress);
     }
 
     public static TimelinePinned Current(long now)
     {
-        var slot    = now / SlotSeconds * SlotSeconds;
-        var gate    = Predict(slot);
+        var slot = now / SlotSeconds * SlotSeconds;
+        var gate = Predict(slot);
         var elapsed = now - slot;
         if (elapsed < gate.EntrySeconds)
         {
@@ -162,17 +165,21 @@ internal static class GoldSaucerGateTimeline
 
         lastCheckedSecond = now;
         var pinned = Current(now);
-        if (pinned.State           != TimelineState.Entry ||
-            pinned.Gate.Slot       == lastNotifiedSlot    ||
-            now - pinned.Gate.Slot > NotifyWindowSeconds  ||
+        if (pinned.State != TimelineState.Entry ||
+            pinned.Gate.Slot == lastNotifiedSlot ||
+            now - pinned.Gate.Slot > NotifyWindowSeconds ||
             !IsShown(C.GoldSaucerGates.TimelineGateFilter, pinned.Gate))
         {
             return;
         }
 
         lastNotifiedSlot = pinned.Gate.Slot;
-        Svc.Chat.Print(Loc.T("[Saucy] {0} entry is open for {1} minutes. {2}.",
+        Svc.Chat.Print(Loc.Format(ChatStrings.XEntryIsOpenForXMinutesX,
                              pinned.Gate.Name.Localized, pinned.Gate.EntrySeconds / 60, pinned.Gate.Variant.Localized));
+        if (C.GoldSaucerGates.TimelineNotifySound)
+        {
+            P.PlaySound();
+        }
     }
 
     private static uint Next(ref uint x, ref uint y, ref uint z, ref uint w)

@@ -14,6 +14,13 @@ public partial class GameDataLoader
     private readonly Dictionary<uint, uint> mapNpcUnlockQuestId = [];
     public bool IsDataReady { get; private set; }
 
+    public static TriadGameModifier? FindRuleByRowId(uint rowId)
+    {
+        var idx = Array.IndexOf(ruleLogicToLuminaMap, rowId);
+        var mods = TriadGameModifierDB.Get()?.mods;
+        return idx > 0 && mods != null && idx < mods.Count ? mods[idx] : null;
+    }
+
     public async Task StartAsyncWork(CancellationToken cancellationToken)
     {
         for (var retryIdx = 3; retryIdx >= 0; retryIdx--)
@@ -67,6 +74,7 @@ public partial class GameDataLoader
             cardInfoDB.OnLoaded();
 
             IsDataReady = true;
+            ApplyNameLanguage();
             Svc.Log.Info($"Loaded game data for cards:{cardDB.cards.Count}, npcs:{npcDB.npcs.Count}");
         }
         else

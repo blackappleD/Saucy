@@ -5,6 +5,7 @@ using ECommons.Throttlers;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Saucy.Framework;
+using Saucy.Resources.Games;
 using System;
 namespace Saucy.CuffACur;
 
@@ -206,7 +207,7 @@ public unsafe class CuffACurAutomation
 
     private static void TryDisableForMissingMachine()
     {
-        DuoLog.Warning(Loc.T("No Cuff-a-Cur machine nearby. Move closer to the machine."));
+        DuoLog.Warning(GamesStrings.NoCuffACurMachineNearbyMoveCloserToTheMachine);
         DisableModule();
     }
 
@@ -261,7 +262,7 @@ public unsafe class CuffACurAutomation
     {
         if (enabled && !IsAnyCuffMachineInRange())
         {
-            DuoLog.Warning(Loc.T("No Cuff-a-Cur machine nearby. Move closer to a punching machine."));
+            DuoLog.Warning(GamesStrings.NoCuffACurMachineNearbyMoveCloserToAPunchingMachine);
             return;
         }
 
@@ -277,7 +278,7 @@ public unsafe class CuffACurAutomation
     public static void DrawSettings() =>
         GoldSaucerRunSettingsUi.Draw(
             GoldSaucerArcadeMachine.Cuff,
-            Loc.T("Runs automatically when enabled. Start the minigame at the Gold Saucer punching machine."));
+            GamesStrings.RunsAutomaticallyWhenEnabledStartTheMinigameAtTheGoldSaucerP);
 
     public static void DrawDebug()
     {

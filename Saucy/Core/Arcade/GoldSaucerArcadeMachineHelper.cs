@@ -1,4 +1,5 @@
 using Saucy.Framework;
+using Saucy.Resources.Chat;
 using System;
 using System.Collections.Generic;
 namespace Saucy;
@@ -98,13 +99,13 @@ internal static class GoldSaucerArcadeMachineHelper
         // if modules were enabled behind this helper's back; the extras get their own line.
         if (disabled.Count == 2)
         {
-            DuoLog.Warning(Loc.T("Disabled {0} and {1} to enable {2}.", Loc.T(disabled[0]), Loc.T(disabled[1]), Loc.T(enabledLabel)));
+            DuoLog.Warning(Loc.Format(ChatStrings.DisabledXAndXToEnableX, Loc.T(disabled[0]), Loc.T(disabled[1]), Loc.T(enabledLabel)));
             return;
         }
 
         foreach (var name in disabled)
         {
-            DuoLog.Warning(Loc.T("Disabled {0} to enable {1}.", Loc.T(name), Loc.T(enabledLabel)));
+            DuoLog.Warning(Loc.Format(ChatStrings.DisabledXToEnableX, Loc.T(name), Loc.T(enabledLabel)));
         }
     }
 }

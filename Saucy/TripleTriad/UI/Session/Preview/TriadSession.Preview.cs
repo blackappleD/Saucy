@@ -1,4 +1,5 @@
 using Saucy.IPC;
+using Saucy.Resources.Triad;
 using System;
 using System.Collections.Generic;
 namespace Saucy.TripleTriad.UI;
@@ -423,13 +424,13 @@ public partial class TriadSession
     {
         if (profileGS == null || profileGS.HasErrors)
         {
-            return Loc.T("No usable decks");
+            return TriadStrings.NoUsableDecks;
         }
 
         var profileDecks = profileGS.GetPlayerDecks();
         if (profileDecks == null)
         {
-            return Loc.T("No usable decks");
+            return TriadStrings.NoUsableDecks;
         }
 
         var hasNamedDeck = false;
@@ -460,11 +461,11 @@ public partial class TriadSession
 
         if (!hasNamedDeck)
         {
-            return Loc.T("No usable decks");
+            return TriadStrings.NoUsableDecks;
         }
 
         return hasCompleteCardIds
-            ? Loc.T("Profile decks aren't simmable")
-            : Loc.T("No complete profile decks");
+            ? TriadStrings.ProfileDecksArenTSimmable
+            : TriadStrings.NoCompleteProfileDecks;
     }
 }

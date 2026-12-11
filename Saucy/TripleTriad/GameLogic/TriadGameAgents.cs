@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 #nullable disable
 using System;
 using System.Threading;
@@ -230,6 +231,8 @@ public abstract class TriadGameAgentGraphExplorer : TriadGameAgent
     private Random failsafeRandStream;
     protected int sessionSeed;
 
+    public List<(int CardIdx, int BoardPos, SolverResult Result)> RootActions;
+
     public override void Initialize(TriadGameSolver solver, int sessionSeed) => this.sessionSeed = sessionSeed;
 
     public override bool FindNextMove(TriadGameSolver solver, TriadGameSimulationState gameState, out int cardIdx, out int boardPos, out SolverResult solverResult)
@@ -315,6 +318,11 @@ public abstract class TriadGameAgentGraphExplorer : TriadGameAgent
                         {
                             gameStateCopy.forcedCardIdx = -1;
                             branchResult = SearchActionSpace(solver, gameStateCopy, searchLevel + 1, out var _, out var _, out var _);
+                        }
+
+                        if (searchLevel == 0)
+                        {
+                            RootActions?.Add((cardIdx, boardIdx, branchResult));
                         }
 
                         if (branchResult.IsBetterThan(bestActionResult) || !hasValidPlacements)

@@ -3,6 +3,7 @@ using Dalamud.Interface.Utility.Raii;
 using ECommons.GameHelpers;
 using ECommons.ImGuiMethods;
 using Saucy.Framework;
+using Saucy.Resources.Games;
 using System.Numerics;
 namespace Saucy.OtherGames;
 
@@ -74,19 +75,19 @@ public class AnyWayTheWindBlows : Module
 
                     if (Player.Position.X - Stage.SafeSpot.Position.X > 0.015)
                     {
-                        ImGui.Text(Loc.T("move left"));
+                        ImGui.Text(GamesStrings.MoveLeft);
                     }
                     else if (Stage.SafeSpot.Position.X - Player.Position.X > 0.015)
                     {
-                        ImGui.Text(Loc.T("move right"));
+                        ImGui.Text(GamesStrings.MoveRight);
                     }
                     else if (Player.Position.Z < Stage.SafeSpot.Position.Z)
                     {
-                        ImGui.Text(Loc.T("move down"));
+                        ImGui.Text(GamesStrings.MoveDown);
                     }
                     else if (Player.Position.Z > Stage.SafeSpot.Position.Z)
                     {
-                        ImGui.Text(Loc.T("move up"));
+                        ImGui.Text(GamesStrings.MoveUp);
                     }
                 }
             }

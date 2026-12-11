@@ -13,6 +13,8 @@ namespace Saucy;
 public class Configuration : IPluginConfiguration
 {
     public const int ConfigVersionBackgroundCpuCores = 1;
+    public const int ConfigVersionLanguageCode = 2;
+    public const int ConfigVersionBellTrips = 3;
 
     public const int GameRecommendedDeckIndex = -2;
     public ObservableCollection<string> EnabledModules = [];
@@ -70,7 +72,9 @@ public class Configuration : IPluginConfiguration
 
     public bool MenuCollapsed { get; set; }
 
-    // null = follow the Dalamud UI language.
+    public string Language { get; set; } = string.Empty;
+
+    // Only read to migrate configs saved before Language existed.
     public Localization.UiLanguage? UiLanguage { get; set; }
 
     public bool CollectionUiEnabled { get; set; } = true;
@@ -97,9 +101,47 @@ public class Configuration : IPluginConfiguration
 
     public JumboCactpotSettings JumboCactpot { get; set; } = new();
 
+    // Only read to migrate: the old "pause when a bell is nearby" switch became per-game bell trips.
     public bool PauseForAutoRetainer { get; set; }
 
     public int Version { get; set; }
+
+    public void MigrateToBellTrips()
+    {
+        if (Version >= ConfigVersionBellTrips)
+        {
+            return;
+        }
+
+        if (PauseForAutoRetainer)
+        {
+            CuffArcadeRun.RetainerBellTrips = true;
+            LimbArcadeRun.RetainerBellTrips = true;
+            MinerArcadeRun.RetainerBellTrips = true;
+            PauseForAutoRetainer = false;
+        }
+
+        Version = ConfigVersionBellTrips;
+        Save();
+    }
+
+    public void MigrateToLanguageCode()
+    {
+        if (Version >= ConfigVersionLanguageCode)
+        {
+            return;
+        }
+
+        Language = UiLanguage switch
+        {
+            Localization.UiLanguage.English => "en",
+            Localization.UiLanguage.ChineseSimplified => "zh",
+            _ => string.Empty
+        };
+        UiLanguage = null;
+        Version = ConfigVersionLanguageCode;
+        Save();
+    }
 
     public void MigrateToBackgroundCpuCores()
     {
@@ -175,4 +217,8 @@ public class GoldSaucerGateSettings
     public int TimelineGateFilter { get; set; } = GoldSaucerGateTimeline.AllGateMask;
 
     public bool TimelineNotifyOnEntry { get; set; }
+
+    public bool TimelineNotifySound { get; set; }
+
+    public bool RetainerBellTrips { get; set; }
 }

@@ -3,6 +3,7 @@ using ECommons.Automation;
 using Saucy.Framework;
 using Saucy.IPC;
 using Saucy.OtherGames;
+using Saucy.Resources.Chat;
 using System;
 namespace Saucy.TripleTriad;
 
@@ -51,6 +52,7 @@ internal static class TriadRunSession
         if (!fromMapNavigation)
         {
             NavigationRequiresOptimizedDeckBuild = false;
+            NavigationInfiniteRematch = false;
         }
 
         C.TriadRunMode = mode;
@@ -125,7 +127,7 @@ internal static class TriadRunSession
             npcInfo != null &&
             TriadCardFarmSession.HasAllNpcRewardsOwned(npcInfo))
         {
-            Svc.Chat.Print(Loc.T("[Saucy] You already have every card from {0}. Farming MGP instead.", npc.Name));
+            Svc.Chat.Print(Loc.Format(ChatStrings.YouAlreadyHaveEveryCardFromXFarmingMGPInstead, npc.Name));
             goal = TriadNavigationGoal.FarmMgp;
         }
 
@@ -140,6 +142,12 @@ internal static class TriadRunSession
             case TriadNavigationGoal.FarmMgp:
                 TriadCardFarmSession.DeactivateSession(clearProgress: true);
                 TriadRewardDropTracker.ResetSessionFlag();
+                // Farming MGP used to override a fixed match count with endless rematches.
+                if (PlayXTimes)
+                {
+                    break;
+                }
+
                 NavigationInfiniteRematch = true;
                 ApplyRunMode(TriadRunMode.None, persist: false, fromMapNavigation: true);
                 break;
@@ -302,7 +310,7 @@ internal static class TriadRunSession
         TriadDeckOptimizerJobs.CancelActive(userCancelled: true);
         if (announce)
         {
-            Svc.Chat.Print(Loc.T("[Saucy] Stopped navigation, travel, and triad automation."));
+            Svc.Chat.Print(ChatStrings.StoppedNavigationTravelAndTriadAutomation);
         }
     }
 

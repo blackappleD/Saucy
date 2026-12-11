@@ -8,6 +8,8 @@ using FFXIVClientStructs.FFXIV.Client.Game.GoldSaucer;
 using PunishLib.ImGuiMethods;
 using Saucy.CuffACur;
 using Saucy.Framework;
+using Saucy.Resources.Core;
+using Saucy.Resources.Triad;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -93,7 +95,7 @@ public unsafe partial class PluginUI : Window
 
         TitleBarButtons.Add(new()
         {
-            ShowTooltip = () => ImGui.SetTooltip(Loc.T("♥ Ko-fi (to support my gacha addiction)")),
+            ShowTooltip = () => ImGui.SetTooltip(CoreStrings.KoFiToSupportMyGachaAddiction),
             Icon = FontAwesomeIcon.Heart,
             IconOffset = new(1, 1),
             Click = _ => ShellStart(KagekazuKofiUrl)
@@ -277,31 +279,82 @@ public unsafe partial class PluginUI : Window
 
     private static void DrawLanguageSelector()
     {
-        string[] labels = [Loc.T("Automatic"), "English", "简体中文"];
-        var index = C.UiLanguage switch
-        {
-            null => 0,
-            UiLanguage.English => 1,
-            _ => 2
-        };
-
+        var languages = Resources.Localization.SupportedLanguages;
+        var current = Array.FindIndex(languages, language => language.Code == C.Language);
         ImGui.SetNextItemWidth(-1);
-        if (ImGui.Combo("##SaucyLanguage", ref index, labels, labels.Length))
+        using (var combo = ImRaii.Combo("##SaucyLanguage", current < 0 ? CoreStrings.Automatic : LanguageLabel(languages[current])))
         {
-            C.UiLanguage = index switch
+            if (combo)
             {
-                0 => null,
-                1 => UiLanguage.English,
-                _ => UiLanguage.ChineseSimplified
-            };
-            Loc.Apply(C.UiLanguage);
-            Saucy.RefreshCommandHelp();
-            C.Save();
+                if (ImGui.Selectable(CoreStrings.Automatic, current < 0))
+                {
+                    SetLanguage(string.Empty);
+                }
+
+                foreach (var language in languages)
+                {
+                    // Dalamud only loads Korean / Chinese glyphs when Dalamud itself uses that language; without them the whole window is boxes.
+                    var drawable = CanDrawLanguage(language.Code);
+                    if (ImGui.Selectable(LanguageLabel(language), language.Code == C.Language, drawable ? ImGuiSelectableFlags.None : ImGuiSelectableFlags.Disabled))
+                    {
+                        SetLanguage(language.Code);
+                    }
+
+                    if (!drawable && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+                    {
+                        ImGui.SetTooltip(Loc.Format(CoreStrings.SetDalamudSLanguageToX, language.EnglishName));
+                    }
+                }
+            }
         }
+
         if (ImGui.IsItemHovered())
         {
-            ImGui.SetTooltip(Loc.T("Language"));
+            ImGui.SetTooltip(CoreStrings.Language);
         }
+    }
+
+    private static string LanguageLabel((string Code, string Name, string EnglishName) language) =>
+        CanDraw(language.Name) ? language.Name : language.EnglishName;
+
+    private static void SetLanguage(string code)
+    {
+        C.Language = code;
+        Resources.Localization.Apply();
+        C.Save();
+    }
+
+    private static bool CanDrawLanguage(string code)
+    {
+        if (!CanDraw(Resources.Localization.SupportedLanguages.First(language => language.Code == code).Name))
+        {
+            return false;
+        }
+
+        var culture = Resources.Localization.CultureFor(code);
+        foreach (var key in new[] { nameof(CoreStrings.Settings), nameof(CoreStrings.Language), nameof(CoreStrings.Automatic) })
+        {
+            if (!CanDraw(CoreStrings.ResourceManager.GetString(key, culture) ?? string.Empty))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static unsafe bool CanDraw(string text)
+    {
+        var font = ImGui.GetFont();
+        foreach (var character in text)
+        {
+            if (character > 0x7F && font.FindGlyphNoFallback(character) == null)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private void DrawPanel()
@@ -331,13 +384,15 @@ public unsafe partial class PluginUI : Window
     private static void DrawTriadPanel()
     {
         ImGuiEx.EzTabBar("###Triad",
-            ($"{Loc.T("Play")}###SaucyTriadPlay", TriadSettingsUi.DrawPlay, null, false),
-            ($"{Loc.T("Deck")}###SaucyTriadDeck", TriadSettingsUi.DrawDeck, null, false));
+            ($"{CoreStrings.Play}###SaucyTriadPlay", TriadSettingsUi.DrawPlay, null, false),
+            ($"{TriadStrings.Deck}###SaucyTriadDeck", TriadSettingsUi.DrawDeck, null, false));
     }
+
+    private static int _benchmarkGames = 50;
 
     private void DrawDebugTab()
     {
-        ImGuiLayout.DrawCollapsingSection(Loc.T("Gold Saucer gate"), "SaucyDebugGate", ImGuiTreeNodeFlags.DefaultOpen, () =>
+        ImGuiLayout.DrawCollapsingSection(CoreStrings.GoldSaucerGate, "SaucyDebugGate", ImGuiTreeNodeFlags.DefaultOpen, () =>
         {
             if (GoldSaucerManager.Instance() != null && GoldSaucerManager.Instance()->CurrentGFateDirector != null)
             {
@@ -348,11 +403,50 @@ public unsafe partial class PluginUI : Window
             }
             else
             {
-                ImGui.TextDisabled(Loc.T("No active gate director."));
+                ImGui.TextDisabled(CoreStrings.NoActiveGateDirector);
             }
         });
 
-        ImGuiLayout.DrawCollapsingSection(Loc.T("Triple Triad NPC menu"), "SaucyDebugTriadMenu", ImGuiTreeNodeFlags.DefaultOpen, () =>
+        ImGuiLayout.DrawCollapsingSection(CoreStrings.TripleTriadSolver, "SaucyDebugTriadSolver", ImGuiTreeNodeFlags.None, () =>
+        {
+            ImGui.Checkbox("Play NPC matches with a guessed (generic) opponent deck###SaucyForceGeneric", ref TriadSession.ForceGenericOpponent);
+            ImGui.SetNextItemWidth(120f * ImGuiHelpers.GlobalScale);
+            ImGui.InputInt("Games per run###SaucyBenchGames", ref _benchmarkGames);
+            _benchmarkGames = Math.Clamp(_benchmarkGames, 5, 500);
+            ImGui.SetNextItemWidth(120f * ImGuiHelpers.GlobalScale);
+            ImGui.SliderFloat("Guess leans to strong cards (0 = any card)###SaucyGenericBias", ref TriadGenericOpponent.StrengthBias, 0f, 5f, "%.1f");
+            ImGui.SetNextItemWidth(120f * ImGuiHelpers.GlobalScale);
+            ImGui.SliderInt("Guesses per move###SaucyGenericGuesses", ref TriadGenericOpponent.GuessesPerMove, 1, 8);
+
+            var npc = TriadRun.lastGameNpc;
+            var deck = TriadRun.LastMatchBlueDeck;
+            using (ImRaii.Disabled(npc == null || deck == null || TriadSolverBenchmark.Running))
+            {
+                if (ImGui.Button("Compare known vs generic solver###SaucyBenchRun") && npc != null && deck != null)
+                {
+                    TriadSolverBenchmark.Start(npc, deck, _benchmarkGames);
+                }
+            }
+
+            ImGui.SameLine();
+            using (ImRaii.Disabled(npc == null || TriadSolverBenchmark.Running))
+            {
+                if (ImGui.Button("Build deck vs generic opponent###SaucyBenchBuild") && npc != null)
+                {
+                    TriadSolverBenchmark.BuildGenericDeck(npc, built => TriadRun.LastMatchBlueDeck = built);
+                }
+            }
+
+            ImGui.TextWrapped(npc == null || deck == null
+                ? "Play one match first: it uses the last NPC and your hand from that match."
+                : $"Last NPC: {npc.Name}");
+            if (!string.IsNullOrEmpty(TriadSolverBenchmark.Status))
+            {
+                ImGui.TextWrapped(TriadSolverBenchmark.Status);
+            }
+        });
+
+        ImGuiLayout.DrawCollapsingSection(CoreStrings.TripleTriadNPCMenu, "SaucyDebugTriadMenu", ImGuiTreeNodeFlags.DefaultOpen, () =>
         {
             ImGui.Text($"Navigation active: {TriadMapNavigation.IsNavigationActive}");
             ImGui.Text($"Awaiting triad start: {TriadMapNavigation.IsAwaitingTriadStartDialog()}");
@@ -361,7 +455,7 @@ public unsafe partial class PluginUI : Window
             SelectStringHelper.CollectTriadMenuDebugLines(menuLines);
             if (menuLines.Count == 0)
             {
-                ImGui.TextDisabled(Loc.T("No select string menu open."));
+                ImGui.TextDisabled(CoreStrings.NoSelectStringMenuOpen);
             }
             else
             {

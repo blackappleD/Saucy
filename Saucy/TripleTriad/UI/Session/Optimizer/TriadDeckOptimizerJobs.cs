@@ -241,7 +241,11 @@ internal static class TriadDeckOptimizerJobs
         }
     }
 
-    private static void FinishOnThreadPool(int finishedPassId)
+    // Clearing the job a frame before its result is applied let navigation start a second build that discarded this one.
+    private static void FinishOnThreadPool(int finishedPassId) =>
+        Svc.Framework.Run(() => FinishOnFramework(finishedPassId));
+
+    private static void FinishOnFramework(int finishedPassId)
     {
         TriadDeckOptimizerJob job;
         TriadDeckOptimizerResult result;
@@ -260,7 +264,7 @@ internal static class TriadDeckOptimizerJobs
             result = BuildResultLocked(job);
         }
 
-        Svc.Framework.Run(() => TriadRun.OnDeckOptimizerJobFinished(result));
+        TriadRun.OnDeckOptimizerJobFinished(result);
     }
 
     private static TriadDeckOptimizerResult BuildResultLocked(TriadDeckOptimizerJob job)
@@ -494,12 +498,7 @@ internal readonly struct TriadDeckOptimizerJobSnapshot
     public bool TimedOut { get; } = timedOut;
     public bool UserCancelled { get; } = userCancelled;
 
-    /// <summary>
-    /// Returned by <see cref="FormatBestWinChance"/> while the opening eval is still in flight.
-    /// Deliberately NOT localized: callers compare against it to decide whether a win chance is
-    /// worth showing, so translating it would silently break that branch in every non-English
-    /// language while still compiling and still passing <c>tools/loc_audit.py</c>.
-    /// </summary>
+    // Not localized: callers compare against it to decide whether to show a win chance.
     public const string PendingWinChance = "…";
 
     public string FormatBestWinChance()

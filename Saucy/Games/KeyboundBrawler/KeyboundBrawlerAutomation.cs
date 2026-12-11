@@ -13,6 +13,7 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 using FFXIVClientStructs.STD;
 using Saucy.Framework;
 using Saucy.IPC;
+using Saucy.Resources.Chat;
 using System;
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -23,7 +24,7 @@ namespace Saucy.KeyboundBrawler;
 public sealed class KeyboundBrawlerModule : Module
 {
     public override string InternalName => ModuleNames.KeyboundBrawler;
-    public override string Name         => "Keybound Brawler";
+    public override string Name => "Keybound Brawler";
 
     public override void Enable() => Svc.Framework.Update += OnFrameworkUpdate;
 
@@ -38,45 +39,45 @@ public sealed class KeyboundBrawlerModule : Module
 
 internal static unsafe class KeyboundBrawlerAutomation
 {
-    private const  string UseWordActionSignature   = "48 89 5C 24 18 56 57 41 56 48 83 EC 40 48 8B 1D ?? ?? ?? ?? 4C 8B F2 48 8B F1";
-    internal const uint   MgcItemId                = 52322;
-    internal static int   MgcCap => (int)Svc.Data.GetExcelSheet<Item>().GetRow(MgcItemId).StackSize;
-    private const  uint   QueueNpcBaseId           = 1058751;
-    private const  uint   QueueAcceptButtonId      = 9;
-    private const  uint   ResultCloseButtonId      = 48;
-    private const  uint   CursedGazeActionId       = 49529;
-    private const  uint   SensoryJammerActionId    = 49532;
-    private const  uint   SensoryJammerAltActionId = 49702;
-    private const  int    ForbiddenCastWindowMs    = 500;
-    private const  int    PostCastDelayMs           = 3000;
-    private static nint   useWordActionAddress;
-    private static bool   scanAttempted;
-    private static uint   pendingEntityId;
-    private static string pendingWord      = "";
+    private const string UseWordActionSignature = "48 89 5C 24 18 56 57 41 56 48 83 EC 40 48 8B 1D ?? ?? ?? ?? 4C 8B F2 48 8B F1";
+    internal const uint MgcItemId = 52322;
+    internal static int MgcCap => (int)Svc.Data.GetExcelSheet<Item>().GetRow(MgcItemId).StackSize;
+    private const uint QueueNpcBaseId = 1058751;
+    private const uint QueueAcceptButtonId = 9;
+    private const uint ResultCloseButtonId = 48;
+    private const uint CursedGazeActionId = 49529;
+    private const uint SensoryJammerActionId = 49532;
+    private const uint SensoryJammerAltActionId = 49702;
+    private const int ForbiddenCastWindowMs = 500;
+    private const int PostCastDelayMs = 3000;
+    private static nint useWordActionAddress;
+    private static bool scanAttempted;
+    private static uint pendingEntityId;
+    private static string pendingWord = "";
     private static string pendingAlternate = "";
-    private static long   pendingReadyAt;
-    private static long   pendingTypingDurationMs;
-    private static long   wordEntryResumeAt = -1;
-    private static long   forbiddenCastBlockUntil;
-    private static long   lastInactivityResetAt;
-    private static bool   awaitingQueueDialogue;
-    private static bool   queueFlowActive, queueRequested, queueAcceptClicked;
-    private static bool   ownsQueuePath;
-    private static long   queueDialogueDeadline;
-    private static long   queueRetryAt;
-    private static long   nextQueueAt;
-    private static long   nextQueueMoveAt;
-    private static bool   wasInDuty,    roundTracked, resultRecorded;
-    private static int    lastMgp = -1, lastMgc = -1;
-    private static int    matchesPlayed;
-    private static long   rewardUntil;
+    private static long pendingReadyAt;
+    private static long pendingTypingDurationMs;
+    private static long wordEntryResumeAt = -1;
+    private static long forbiddenCastBlockUntil;
+    private static long lastInactivityResetAt;
+    private static bool awaitingQueueDialogue;
+    private static bool queueRequested, queueAcceptClicked;
+    private static System.Threading.Tasks.Task? queuePath;
+    private static long queueDialogueDeadline;
+    private static long queueRetryAt;
+    private static long nextQueueAt;
+    private static long nextQueueMoveAt;
+    private static bool wasInDuty, roundTracked, resultRecorded;
+    private static int lastMgp = -1, lastMgc = -1;
+    private static int matchesPlayed;
+    private static long rewardUntil;
 
-    internal static bool   ScanFailed  => scanAttempted && useWordActionAddress == 0;
+    internal static bool ScanFailed => scanAttempted && useWordActionAddress == 0;
     internal static string BrawlerStatus { get; private set; } = "Looking for entry NPC";
 
     internal static bool KeyboundBrawlerAutoQueue = false;
     internal static bool IsInActiveMinigame => GetDirector() != 0;
-    internal static bool IsAutoQueueFlowActive => queueFlowActive;
+    internal static bool IsAutoQueueFlowActive { get; private set; }
     internal static int RemainingMatches => Math.Max(0, Math.Max(1, C.KeyboundBrawlerMatchCount) - matchesPlayed);
     private static long RequeueDelayMs => (long)Math.Max(0, C.KeyboundBrawlerRequeueDelaySeconds) * 1000;
 
@@ -89,29 +90,29 @@ internal static unsafe class KeyboundBrawlerAutomation
 
     internal static void Reset()
     {
-        pendingEntityId       = 0;
+        pendingEntityId = 0;
         pendingTypingDurationMs = 0;
-        wordEntryResumeAt      = -1;
+        wordEntryResumeAt = -1;
         forbiddenCastBlockUntil = 0;
         lastInactivityResetAt = 0;
-        wasInDuty             = roundTracked = resultRecorded = false;
-        lastMgp               = lastMgc      = -1;
+        wasInDuty = roundTracked = resultRecorded = false;
+        lastMgp = lastMgc = -1;
         awaitingQueueDialogue = false;
-        queueFlowActive = queueRequested = queueAcceptClicked = false;
-        queueRetryAt          = nextQueueAt = nextQueueMoveAt = 0;
+        IsAutoQueueFlowActive = queueRequested = queueAcceptClicked = false;
+        queueRetryAt = nextQueueAt = nextQueueMoveAt = 0;
         StopQueuePath();
         BrawlerStatus = "Looking for entry NPC";
     }
 
     private static void TickRewards()
     {
-        var inDuty    = GetDirector() != 0;
+        var inDuty = GetDirector() != 0;
         var inventory = InventoryManager.Instance();
         if (inDuty && !wasInDuty)
         {
-            roundTracked   = true;
+            roundTracked = true;
             resultRecorded = false;
-            lastMgp        = lastMgc = -1;
+            lastMgp = lastMgc = -1;
         }
 
         wasInDuty = inDuty;
@@ -136,7 +137,7 @@ internal static unsafe class KeyboundBrawlerAutomation
             }
 
             resultRecorded = true;
-            rewardUntil    = Environment.TickCount64 + 15000;
+            rewardUntil = Environment.TickCount64 + 15000;
             if (KeyboundBrawlerAutoQueue)
             {
                 matchesPlayed++;
@@ -179,14 +180,14 @@ internal static unsafe class KeyboundBrawlerAutomation
     {
         if (C.KeyboundBrawlerPlayXTimes && RemainingMatches == 0)
         {
-            return Loc.T("[Saucy] Keybound Brawler played {0} matches. Auto-queue disabled.", matchesPlayed);
+            return Loc.Format(ChatStrings.KeyboundBrawlerPlayedXMatchesAutoQueueDisabled, matchesPlayed);
         }
 
         var inventory = InventoryManager.Instance();
         if (C.KeyboundBrawlerStopAtMgcCap && inventory != null &&
             inventory->GetInventoryItemCount(MgcItemId, false, false, false) >= MgcCap)
         {
-            return Loc.T("[Saucy] MGC cap reached. Keybound Brawler auto-queue disabled.");
+            return ChatStrings.MGCCapReachedKeyboundBrawlerAutoQueueDisabled;
         }
 
         return null;
@@ -198,7 +199,7 @@ internal static unsafe class KeyboundBrawlerAutomation
         if (director == 0 || *((byte*)director + 0x1FC0) == 0)
         {
             wordEntryResumeAt = director == 0 ? -1 : 0;
-            pendingEntityId       = 0;
+            pendingEntityId = 0;
             if (director == 0) forbiddenCastBlockUntil = 0;
             lastInactivityResetAt = 0;
             return;
@@ -257,17 +258,17 @@ internal static unsafe class KeyboundBrawlerAutomation
             return;
         }
 
-        var         bestPriority        = -1;
-        var         bestLength          = int.MaxValue;
-        var         bestDistance        = float.MaxValue;
-        uint        bestEntityId        = 0;
-        GameObject* bestObject          = null;
-        var         bestWord            = "";
-        var         bestAlternate       = "";
-        GameObject* pendingObject       = null;
-        var         pendingPriority     = -1;
-        var         player              = Svc.Objects.LocalPlayer;
-        var         objectManager       = GameObjectManager.Instance();
+        var bestPriority = -1;
+        var bestLength = int.MaxValue;
+        var bestDistance = float.MaxValue;
+        uint bestEntityId = 0;
+        GameObject* bestObject = null;
+        var bestWord = "";
+        var bestAlternate = "";
+        GameObject* pendingObject = null;
+        var pendingPriority = -1;
+        var player = Svc.Objects.LocalPlayer;
+        var objectManager = GameObjectManager.Instance();
         if (objectManager == null)
         {
             pendingEntityId = 0;
@@ -277,7 +278,7 @@ internal static unsafe class KeyboundBrawlerAutomation
         foreach (var entityId in words->Keys)
         {
             var gameObject = objectManager->Objects.GetObjectByEntityId(entityId);
-            if (gameObject             == null                 ||
+            if (gameObject == null ||
                 gameObject->ObjectKind != ObjectKind.BattleNpc ||
                 !words->TryGetValuePointer(in entityId, out var entry))
             {
@@ -288,7 +289,7 @@ internal static unsafe class KeyboundBrawlerAutomation
             var cast = character == null
                                ? null
                                : character->GetCastInfo();
-            if (cast != null    &&
+            if (cast != null &&
                 cast->IsCasting &&
                 cast->ActionId is CursedGazeActionId or SensoryJammerActionId or SensoryJammerAltActionId)
             {
@@ -312,9 +313,9 @@ internal static unsafe class KeyboundBrawlerAutomation
                 continue;
             }
 
-            var word      = entry->Word.ToString();
+            var word = entry->Word.ToString();
             var alternate = entry->AlternateWord.ToString();
-            var length    = word.Length == 0 ? alternate.Length : alternate.Length == 0 ? word.Length : Math.Min(word.Length, alternate.Length);
+            var length = word.Length == 0 ? alternate.Length : alternate.Length == 0 ? word.Length : Math.Min(word.Length, alternate.Length);
             if (length == 0 || entry->BubbleType == 3)
             {
                 continue;
@@ -323,7 +324,7 @@ internal static unsafe class KeyboundBrawlerAutomation
             var priority = BubblePriority(entry);
             if (entityId == pendingEntityId && word == pendingWord && alternate == pendingAlternate)
             {
-                pendingObject   = gameObject;
+                pendingObject = gameObject;
                 pendingPriority = priority;
             }
 
@@ -337,20 +338,20 @@ internal static unsafe class KeyboundBrawlerAutomation
                 continue;
             }
 
-            bestPriority  = priority;
-            bestLength    = length;
-            bestDistance  = distance;
-            bestEntityId  = entityId;
-            bestObject    = gameObject;
-            bestWord      = word;
+            bestPriority = priority;
+            bestLength = length;
+            bestDistance = distance;
+            bestEntityId = entityId;
+            bestObject = gameObject;
+            bestWord = word;
             bestAlternate = alternate;
         }
 
         if (pendingObject != null && pendingPriority == bestPriority)
         {
-            bestEntityId  = pendingEntityId;
-            bestObject    = pendingObject;
-            bestWord      = pendingWord;
+            bestEntityId = pendingEntityId;
+            bestObject = pendingObject;
+            bestWord = pendingWord;
             bestAlternate = pendingAlternate;
         }
 
@@ -362,8 +363,8 @@ internal static unsafe class KeyboundBrawlerAutomation
 
         if (pendingEntityId != bestEntityId || pendingWord != bestWord || pendingAlternate != bestAlternate)
         {
-            pendingEntityId  = bestEntityId;
-            pendingWord      = bestWord;
+            pendingEntityId = bestEntityId;
+            pendingWord = bestWord;
             pendingAlternate = bestAlternate;
             var min = Math.Clamp(C.KeyboundBrawlerMinMsPerCharacter, 100, 2000);
             var max = Math.Clamp(C.KeyboundBrawlerMaxMsPerCharacter, min, 2000);
@@ -402,7 +403,7 @@ internal static unsafe class KeyboundBrawlerAutomation
         if (KeyboundBrawlerAutoQueue &&
             result != null && result->IsReady && result->IsVisible && AgentHelper.IsAddonOwnedBy(result, AgentId.KTGResult))
         {
-            queueFlowActive = true;
+            IsAutoQueueFlowActive = true;
             YesAlready.SyncForGameActivity(true);
             BrawlerStatus = AddonButton.TryClick(result, ResultCloseButtonId)
                                   ? "Closing Brawler result"
@@ -412,10 +413,10 @@ internal static unsafe class KeyboundBrawlerAutomation
 
         if (!KeyboundBrawlerAutoQueue)
         {
-            queueFlowActive = queueRequested = queueAcceptClicked = false;
+            IsAutoQueueFlowActive = queueRequested = queueAcceptClicked = false;
             awaitingQueueDialogue = false;
-            queueRetryAt          = 0;
-            matchesPlayed         = 0;
+            queueRetryAt = 0;
+            matchesPlayed = 0;
             StopQueuePath();
             return;
         }
@@ -424,7 +425,7 @@ internal static unsafe class KeyboundBrawlerAutomation
             Svc.Condition[ConditionFlag.BetweenAreas] ||
             Svc.Condition[ConditionFlag.BoundByDuty95])
         {
-            queueFlowActive = queueRequested = queueAcceptClicked = false;
+            IsAutoQueueFlowActive = queueRequested = queueAcceptClicked = false;
             awaitingQueueDialogue = false;
             queueRetryAt = 0;
             nextQueueAt = Environment.TickCount64 + RequeueDelayMs;
@@ -489,7 +490,7 @@ internal static unsafe class KeyboundBrawlerAutomation
 
             if (state == ContentsFinderQueueState.None && now >= queueRetryAt)
             {
-                queueFlowActive = queueRequested = queueAcceptClicked = false;
+                IsAutoQueueFlowActive = queueRequested = queueAcceptClicked = false;
                 queueRetryAt = now + RequeueDelayMs;
                 BrawlerStatus = "Queue ended - retrying";
                 return;
@@ -502,7 +503,7 @@ internal static unsafe class KeyboundBrawlerAutomation
         if (Svc.Condition[ConditionFlag.WaitingForDuty] ||
             Svc.Condition[ConditionFlag.WaitingForDutyFinder])
         {
-            queueFlowActive = false;
+            IsAutoQueueFlowActive = false;
             awaitingQueueDialogue = false;
             StopQueuePath();
             BrawlerStatus = "Queued or entering Brawler";
@@ -512,7 +513,7 @@ internal static unsafe class KeyboundBrawlerAutomation
         {
             var addon = (AtkUnitBase*)Svc.GameGui.GetAddonByName("KTGEnterDialogue")
                                          .Address;
-            if (addon != null    &&
+            if (addon != null &&
                 addon->IsVisible &&
                 AgentHelper.IsAddonOwnedBy(addon, AgentId.KTGEnterDialogue))
             {
@@ -521,8 +522,8 @@ internal static unsafe class KeyboundBrawlerAutomation
                     awaitingQueueDialogue = false;
                     queueRequested = true;
                     queueAcceptClicked = false;
-                    queueRetryAt          = now + 30000;
-                    BrawlerStatus           = "Entry accepted - waiting for queue";
+                    queueRetryAt = now + 30000;
+                    BrawlerStatus = "Entry accepted - waiting for queue";
                 }
                 else
                 {
@@ -539,7 +540,7 @@ internal static unsafe class KeyboundBrawlerAutomation
             }
 
             awaitingQueueDialogue = false;
-            queueRetryAt          = now + RequeueDelayMs;
+            queueRetryAt = now + RequeueDelayMs;
         }
 
         if (now < queueRetryAt)
@@ -555,7 +556,7 @@ internal static unsafe class KeyboundBrawlerAutomation
                 nextQueueAt = now + RequeueDelayMs;
             }
 
-            queueFlowActive = false;
+            IsAutoQueueFlowActive = false;
             BrawlerStatus = "Waiting before next Brawler queue";
             return;
         }
@@ -563,13 +564,13 @@ internal static unsafe class KeyboundBrawlerAutomation
         var npc = ObjectHelper.FindNearestByBaseId(QueueNpcBaseId);
         if (npc == null)
         {
-            queueFlowActive = false;
+            IsAutoQueueFlowActive = false;
             StopQueuePath();
             BrawlerStatus = "Entry NPC is not loaded";
             return;
         }
 
-        queueFlowActive = true;
+        IsAutoQueueFlowActive = true;
         YesAlready.SyncForGameActivity(true);
         if (!Player.Interactable)
         {
@@ -590,17 +591,15 @@ internal static unsafe class KeyboundBrawlerAutomation
 
         if (ObjectHelper.GetHorizontalEdgeDistance(npc) > 3f)
         {
-            if (!Vnavmesh.IsInstalled)
+            if (!MappingTheRealm.IsInstalled)
             {
-                BrawlerStatus = "Move closer to entry NPC (vnavmesh unavailable)";
+                BrawlerStatus = "Move closer to entry NPC (MappingTheRealm unavailable)";
                 return;
             }
 
-            if (Vnavmesh.IsMoving())
+            if (queuePath is { IsCompleted: false })
             {
-                BrawlerStatus = ownsQueuePath
-                                      ? "Moving to entry NPC"
-                                      : "Waiting for current navigation";
+                BrawlerStatus = "Moving to entry NPC";
                 return;
             }
 
@@ -610,17 +609,8 @@ internal static unsafe class KeyboundBrawlerAutomation
             }
 
             nextQueueMoveAt = now + 4000;
-            if (!Vnavmesh.CanStartPathfind())
-            {
-                Vnavmesh.TryEnsureNavMeshLoading();
-                BrawlerStatus = "Waiting for navigation mesh";
-                return;
-            }
-
-            ownsQueuePath = Vnavmesh.TryMoveTo(npc.Position, false, 1f);
-            BrawlerStatus = ownsQueuePath
-                                  ? "Moving to entry NPC"
-                                  : "Could not path to entry NPC";
+            queuePath = MappingTheRealm.PathToInteractable(Svc.ClientState.TerritoryType, npc.Position, npc.BaseId, 3f);
+            BrawlerStatus = "Moving to entry NPC";
             return;
         }
 
@@ -629,7 +619,7 @@ internal static unsafe class KeyboundBrawlerAutomation
         {
             awaitingQueueDialogue = true;
             queueDialogueDeadline = now + 8000;
-            BrawlerStatus           = "Waiting for entry dialogue";
+            BrawlerStatus = "Waiting for entry dialogue";
         }
         else
         {
@@ -639,18 +629,19 @@ internal static unsafe class KeyboundBrawlerAutomation
 
     private static void StopQueuePath()
     {
-        if (!ownsQueuePath)
+        if (queuePath is { IsCompleted: false })
         {
-            return;
+            MappingTheRealm.Stop();
         }
 
-        if (Vnavmesh.IsMoving())
-        {
-            Vnavmesh.StopPath();
-        }
-
-        ownsQueuePath = false;
+        queuePath = null;
     }
+
+    public const uint QueueTerritoryId = 1360;
+    private static readonly System.Numerics.Vector3 QueueNpcPosition = new(-12.099f, 0.333f, -31.283f);
+
+    public static System.Threading.Tasks.Task TravelToEntryNpc() =>
+        MappingTheRealm.PathToInteractable(QueueTerritoryId, QueueNpcPosition, QueueNpcBaseId, 3f);
 
     private static int BubblePriority(HudTarget* entry) => entry->BubbleType == 2 || entry->BubbleType == 4 || entry->CastProgress > 0
                                                                    ? 1
@@ -670,9 +661,9 @@ internal static unsafe class KeyboundBrawlerAutomation
     [StructLayout(LayoutKind.Explicit, Size = 0x180)]
     private struct HudTarget
     {
-        [FieldOffset(0x04)] public uint       BubbleType;
+        [FieldOffset(0x04)] public uint BubbleType;
         [FieldOffset(0x08)] public Utf8String Word;
         [FieldOffset(0x70)] public Utf8String AlternateWord;
-        [FieldOffset(0xF8)] public float      CastProgress;
+        [FieldOffset(0xF8)] public float CastProgress;
     }
 }

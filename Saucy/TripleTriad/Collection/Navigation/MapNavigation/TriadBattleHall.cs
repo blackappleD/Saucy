@@ -1,12 +1,12 @@
 using Dalamud.Game.Text.SeStringHandling.Payloads;
+using Saucy.Resources.Chat;
 namespace Saucy.TripleTriad;
 
 internal static class TriadBattleHall
 {
     public const uint TerritoryId = 579;
 
-    public const string NavigationBlockedMessage =
-        "[Saucy] The Battlehall is a Duty Finder instance.\nSaucy cannot path there — enter via Duty Finder.";
+    public static string NavigationBlockedMessage => ChatStrings.TheBattlehallIsADutyFinderInstanceSaucyCannotPathThereEnterV;
 
     public static bool IsBattleHallTerritory(uint territoryId) => territoryId == TerritoryId;
 
@@ -34,5 +34,5 @@ internal static class TriadBattleHall
         (npc != null && IsBattleHallNpc(npc)) ||
         (location != null && IsBattleHallLocation(location));
 
-    public static void PrintNavigationBlocked() => Svc.Chat.PrintError(Loc.T(NavigationBlockedMessage));
+    public static void PrintNavigationBlocked() => Svc.Chat.PrintError(NavigationBlockedMessage);
 }

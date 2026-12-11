@@ -5,6 +5,7 @@ using ECommons.GameHelpers;
 using ECommons.Throttlers;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Saucy.Framework;
+using Saucy.Resources.Games;
 using System;
 using System.Collections.Generic;
 using static ECommons.GenericHelpers;
@@ -173,7 +174,7 @@ public unsafe partial class LimbManager(LimbConfig cfg)
             return;
         }
 
-        DuoLog.Warning(Loc.T("No Out on a Limb machine nearby. Move closer to the machine."));
+        DuoLog.Warning(GamesStrings.NoOutOnALimbMachineNearbyMoveCloserToTheMachine);
         DisableModule();
     }
 
