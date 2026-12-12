@@ -50,6 +50,12 @@
   <data name="AutoRetainerPauseTimedOutResumingAutomation" xml:space="preserve">
     <value>[Saucy] AutoRetainerの一時停止がタイムアウトしました。自動化を再開します。</value>
   </data>
+  <data name="ChocoboRacingFinishedXRacesTurningItOff" xml:space="preserve">
+    <value>[Saucy] チョコボレースを{0}回終えました。オフにします。</value>
+  </data>
+  <data name="ChocoboRacingNeedsTheseKeybindsWithoutAModifierKeyX" xml:space="preserve">
+    <value>[Saucy] チョコボレースには、修飾キーなしで次のキー割り当てが必要です：{0}。</value>
+  </data>
   <data name="CouldNotEnterThisGATEWaitingForTheNextOne" xml:space="preserve">
     <value>[Saucy] このGATEに参加できませんでした。次の開催を待ちます。</value>
   </data>
@@ -209,5 +215,8 @@
   </data>
   <data name="TravellingToTheKeyboundBrawlerEntryNPC" xml:space="preserve">
     <value>[Saucy] キーバウンド・ブロウラーの受付NPCへ移動します。</value>
+  </data>
+  <data name="MahjongFinishedXMatchesTurningItOff" xml:space="preserve">
+    <value>[Saucy] ドマ式麻雀を{0}回終えました。オフにします。</value>
   </data>
 </root>

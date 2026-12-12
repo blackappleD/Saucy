@@ -18,6 +18,8 @@ internal static class GoldSaucerGameActivity
             IsJumboCactpotSessionActive() ||
             IsAirForceSessionActive() ||
             IsBrawlerSessionActive() ||
+            ChocoboRacing.ChocoboRacingSession.IsActive ||
+            Mahjong.MahjongSession.IsActive ||
             IsGateAutoMovementActive())
         {
             return true;

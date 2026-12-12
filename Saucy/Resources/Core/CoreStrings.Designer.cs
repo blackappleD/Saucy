@@ -45,6 +45,12 @@ namespace Saucy.Resources.Core {
             }
         }
 
+        internal static string DomanMahjong {
+            get {
+                return ResourceManager.GetString("DomanMahjong", resourceCulture);
+            }
+        }
+
         internal static string About {
             get {
                 return ResourceManager.GetString("About", resourceCulture);
@@ -72,6 +78,12 @@ namespace Saucy.Resources.Core {
         internal static string Cache {
             get {
                 return ResourceManager.GetString("Cache", resourceCulture);
+            }
+        }
+
+        internal static string ChocoboRacing {
+            get {
+                return ResourceManager.GetString("ChocoboRacing", resourceCulture);
             }
         }
 
@@ -225,6 +237,12 @@ namespace Saucy.Resources.Core {
             }
         }
 
+        internal static string RaceAgainstNPCsOrFriends {
+            get {
+                return ResourceManager.GetString("RaceAgainstNPCsOrFriends", resourceCulture);
+            }
+        }
+
         internal static string SaucyBrawlerGoTravelToTheKeyboundBrawlerEntryNPC {
             get {
                 return ResourceManager.GetString("SaucyBrawlerGoTravelToTheKeyboundBrawlerEntryNPC", resourceCulture);
@@ -276,12 +294,6 @@ namespace Saucy.Resources.Core {
         internal static string SaucyTtStopStopTripleTriadAutomation {
             get {
                 return ResourceManager.GetString("SaucyTtStopStopTripleTriadAutomation", resourceCulture);
-            }
-        }
-
-        internal static string SetDalamudSLanguageToX {
-            get {
-                return ResourceManager.GetString("SetDalamudSLanguageToX", resourceCulture);
             }
         }
 

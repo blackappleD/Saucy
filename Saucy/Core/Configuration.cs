@@ -101,7 +101,11 @@ public class Configuration : IPluginConfiguration
 
     public JumboCactpotSettings JumboCactpot { get; set; } = new();
 
-    // Only read to migrate: the old "pause when a bell is nearby" switch became per-game bell trips.
+    public ChocoboRacing.ChocoboRacingSettings ChocoboRacing { get; set; } = new();
+
+    public Mahjong.MahjongSettings Mahjong { get; set; } = new();
+
+    // Only read to migrate.
     public bool PauseForAutoRetainer { get; set; }
 
     public int Version { get; set; }

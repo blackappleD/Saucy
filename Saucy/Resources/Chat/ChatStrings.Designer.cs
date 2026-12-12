@@ -45,6 +45,12 @@ namespace Saucy.Resources.Chat {
             }
         }
 
+        internal static string MahjongFinishedXMatchesTurningItOff {
+            get {
+                return ResourceManager.GetString("MahjongFinishedXMatchesTurningItOff", resourceCulture);
+            }
+        }
+
         internal static string ArrivedAtXStartingTripleTriad {
             get {
                 return ResourceManager.GetString("ArrivedAtXStartingTripleTriad", resourceCulture);
@@ -60,6 +66,18 @@ namespace Saucy.Resources.Chat {
         internal static string AutoRetainerPauseTimedOutResumingAutomation {
             get {
                 return ResourceManager.GetString("AutoRetainerPauseTimedOutResumingAutomation", resourceCulture);
+            }
+        }
+
+        internal static string ChocoboRacingFinishedXRacesTurningItOff {
+            get {
+                return ResourceManager.GetString("ChocoboRacingFinishedXRacesTurningItOff", resourceCulture);
+            }
+        }
+
+        internal static string ChocoboRacingNeedsTheseKeybindsWithoutAModifierKeyX {
+            get {
+                return ResourceManager.GetString("ChocoboRacingNeedsTheseKeybindsWithoutAModifierKeyX", resourceCulture);
             }
         }
 

@@ -92,6 +92,7 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
         C.MigrateToBackgroundCpuCores();
         C.MigrateToLanguageCode();
         C.MigrateToBellTrips();
+        C.SetModuleEnabled(ModuleNames.Mahjong, false);
         Resources.Localization.Init();
         TriadRunSession.ModuleEnabled = false;
         TriadCardFarmSession.DeactivateSession(clearProgress: true);
@@ -185,6 +186,8 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
             _triadCollectionHost = null;
             lock (_lockObj) { DisposeAudio(); }
             ModuleManager.Dispose();
+            Verminion.VerminionCommandLogger.Disable();
+            GateDirectorLogger.Disable();
         }
 
         if (_ecommonsReady)
@@ -228,6 +231,8 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
         C.SetModuleEnabled(ModuleNames.OutOnALimb, false);
         C.SetModuleEnabled(ModuleNames.FinerMiner, false);
         KeyboundBrawlerAutomation.KeyboundBrawlerAutoQueue = false;
+        C.SetModuleEnabled(ModuleNames.ChocoboRacing, false);
+        C.SetModuleEnabled(ModuleNames.Mahjong, false);
         C.Save();
         Svc.Chat.Print(ChatStrings.StoppedAllNavigationAndAutomation);
     }

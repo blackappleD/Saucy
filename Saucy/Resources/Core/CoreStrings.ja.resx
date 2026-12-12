@@ -56,6 +56,9 @@
   <data name="Cache" xml:space="preserve">
     <value>キャッシュ</value>
   </data>
+  <data name="ChocoboRacing" xml:space="preserve">
+    <value>チョコボレース</value>
+  </data>
   <data name="CollapseMenu" xml:space="preserve">
     <value>メニューを折りたたむ</value>
   </data>
@@ -131,6 +134,9 @@
   <data name="Play" xml:space="preserve">
     <value>プレイ</value>
   </data>
+  <data name="RaceAgainstNPCsOrFriends" xml:space="preserve">
+    <value>NPCや友達とレース</value>
+  </data>
   <data name="SaucyDToggleDebugPanels" xml:space="preserve">
     <value>/saucy d → デバッグパネルを切り替え</value>
   </data>
@@ -188,13 +194,13 @@
   <data name="TripleTriadSolver" xml:space="preserve">
     <value>トリプルトライアド ソルバー</value>
   </data>
-  <data name="SetDalamudSLanguageToX" xml:space="preserve">
-    <value>これらの文字を表示するには、Dalamud自体の言語を{0}に設定してください（または自動を使用）。</value>
-  </data>
   <data name="SaucyJumboGoTravelToTheJumboCactpotBroker" xml:space="preserve">
     <value>/saucy jumbo go → ジャンボくじテンダーの販売員へ移動</value>
   </data>
   <data name="SaucyBrawlerGoTravelToTheKeyboundBrawlerEntryNPC" xml:space="preserve">
     <value>/saucy brawler go → キーバウンド・ブロウラーの受付NPCへ移動</value>
+  </data>
+  <data name="DomanMahjong" xml:space="preserve">
+    <value>ドマ式麻雀</value>
   </data>
 </root>

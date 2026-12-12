@@ -13,7 +13,8 @@ public partial class TriadSession
 
     private TriadNpc? ResolveSolverOpponent(UIStateTriadGame? stateOb)
     {
-        if (!ForceGenericOpponent || currentNpc == null || stateOb == null)
+        var unknownOpponent = currentNpc == null && status is Status.NoErrors or Status.FailedToParseNpc;
+        if ((!ForceGenericOpponent || currentNpc == null) && !unknownOpponent || stateOb == null)
         {
             genericOpponent = null;
             return currentNpc;
@@ -107,7 +108,7 @@ public partial class TriadSession
                     DebugScreenMemory.gameState != null &&
                     DebugScreenMemory.gameSolver != null)
                 {
-                    RunSolverAndCommit();
+                    RunSolverAndCommit(stateOb);
                 }
                 else
                 {
@@ -123,7 +124,7 @@ public partial class TriadSession
 
     public void ResetForNewMatch() => ClearMove();
 
-    private void RunSolverAndCommit()
+    private void RunSolverAndCommit(UIStateTriadGame stateOb)
     {
         _pauseOptimizerForSolver = true;
         UpdateDeckOptimizerPause();
@@ -135,13 +136,15 @@ public partial class TriadSession
             var state = DebugScreenMemory.gameState;
             if (genericOpponent != null)
             {
-                var seen = state.board.Select(cell => cell?.card).Concat(DebugScreenMemory.deckBlue.cards).ToList();
-                TriadGenericOpponent.FindNextMoveAcrossGuesses(
-                    DebugScreenMemory.gameSolver,
-                    TriadGenericOpponent.GuessesPerMove,
-                    guess => guess == 0 ? state : TriadGenericOpponent.WithFreshGuess(state, seen, Random.Shared),
-                    out bestCardIdx,
-                    out bestBoardPos);
+                var parseCtx = new GameUIParser();
+                var redRevealed = stateOb.redDeck
+                    .Where(card => card.isPresent && !card.IsHidden)
+                    .Select(card => card.ToTriadCard(parseCtx))
+                    .OfType<TriadCard>()
+                    .ToList();
+                var blueHand = LastMatchBlueDeck?.knownCards ?? [.. DebugScreenMemory.deckBlue.cards.OfType<TriadCard>()];
+                TriadGenericOpponent.FindMove(DebugScreenMemory.gameSolver, state, blueHand, redRevealed, stateOb.redDeck.Count(card => !card.isPresent),
+                    TriadGenericOpponent.Solver, Random.Shared, out bestCardIdx, out bestBoardPos);
             }
             else
             {
@@ -180,7 +183,6 @@ public partial class TriadSession
 
     private static bool IsBlueTurnReadyForSolver(UIStateTriadGame? stateOb) =>
         stateOb != null &&
-        !stateOb.isPvP &&
         TriadTurnState.CanBlueAct(stateOb.move, stateOb.isPlayerTurn) &&
         !(TriadTurnState.IsBoardPickPhase(stateOb.move) && stateOb.animationPending);
 

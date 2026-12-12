@@ -6,6 +6,7 @@ using Dalamud.Interface.Windowing;
 using ECommons.ImGuiMethods;
 using FFXIVClientStructs.FFXIV.Client.Game.GoldSaucer;
 using PunishLib.ImGuiMethods;
+using Saucy.ChocoboRacing;
 using Saucy.CuffACur;
 using Saucy.Framework;
 using Saucy.Resources.Core;
@@ -66,7 +67,21 @@ public unsafe partial class PluginUI : Window
             new(static () => TriadRunSession.ModuleEnabled, TriadSettingsUi.SetEnabled, TriadSettingsUi.CommitDraftMatchCount,
                 "Accepts match invites, selects a deck, and plays through rematches. Turn on before or during match prep.")),
         new(NavItem.KeyboundBrawler, "OTHER GAMES", ModuleDisplayNames.KeyboundBrawler, FontAwesomeIcon.Keyboard, "word action minigame",
-            ModuleSwitch(ModuleNames.KeyboundBrawler)),
+            new(static () => C.IsModuleEnabled(ModuleNames.KeyboundBrawler), static on =>
+            {
+                if (on)
+                {
+                    ChocoboRacingSession.StopForConflict(ModuleDisplayNames.KeyboundBrawler);
+                    Mahjong.MahjongSession.StopForConflict(ModuleDisplayNames.KeyboundBrawler);
+                }
+
+                C.SetModuleEnabled(ModuleNames.KeyboundBrawler, on);
+                C.Save();
+            })),
+        new(NavItem.ChocoboRacing, "OTHER GAMES", ModuleDisplayNames.ChocoboRacing, FontAwesomeIcon.FlagCheckered, "race against NPCs or friends",
+            new(static () => ChocoboRacingSession.IsEnabled, ChocoboRacingSession.SetEnabled)),
+        new(NavItem.Mahjong, "OTHER GAMES", ModuleDisplayNames.Mahjong, FontAwesomeIcon.Dice, "NPC tables or Duty Finder matches",
+            new(static () => Mahjong.MahjongSession.IsEnabled, Mahjong.MahjongSession.SetEnabled)),
         new(NavItem.MiniCactpot, "OTHER GAMES", ModuleDisplayNames.MiniCactpot, FontAwesomeIcon.Th, "daily 3\u00d73 scratcher",
             ModuleSwitch(ModuleNames.MiniCactpot)),
         new(NavItem.JumboCactpot, "OTHER GAMES", ModuleDisplayNames.JumboCactpot, FontAwesomeIcon.TicketAlt, "weekly 4-digit raffle",
@@ -122,9 +137,17 @@ public unsafe partial class PluginUI : Window
             _selectedNav = NavItem.Debug;
             IsOpen = true;
         }
-        else if (_selectedNav == NavItem.Debug)
+        else
         {
-            _selectedNav = NavItem.Home;
+            if (_selectedNav is NavItem.Debug or NavItem.Mahjong)
+            {
+                _selectedNav = NavItem.Home;
+            }
+
+            if (Mahjong.MahjongSession.IsEnabled)
+            {
+                Mahjong.MahjongSession.SetEnabled(false);
+            }
         }
     }
 
@@ -201,7 +224,7 @@ public unsafe partial class PluginUI : Window
         var group = "";
         foreach (var page in Pages)
         {
-            if (page.Item == NavItem.Debug && !C.ShowDebugUi)
+            if (page.Item is NavItem.Debug or NavItem.Mahjong && !C.ShowDebugUi)
             {
                 continue;
             }
@@ -294,15 +317,14 @@ public unsafe partial class PluginUI : Window
                 foreach (var language in languages)
                 {
                     // Dalamud only loads Korean / Chinese glyphs when Dalamud itself uses that language; without them the whole window is boxes.
-                    var drawable = CanDrawLanguage(language.Code);
-                    if (ImGui.Selectable(LanguageLabel(language), language.Code == C.Language, drawable ? ImGuiSelectableFlags.None : ImGuiSelectableFlags.Disabled))
+                    if (!CanDrawLanguage(language.Code))
                     {
-                        SetLanguage(language.Code);
+                        continue;
                     }
 
-                    if (!drawable && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+                    if (ImGui.Selectable(language.Name, language.Code == C.Language))
                     {
-                        ImGui.SetTooltip(Loc.Format(CoreStrings.SetDalamudSLanguageToX, language.EnglishName));
+                        SetLanguage(language.Code);
                     }
                 }
             }
@@ -365,6 +387,8 @@ public unsafe partial class PluginUI : Window
             case NavItem.Settings: DrawSettingsPanel(); break;
             case NavItem.TripleTriad: DrawTriadPanel(); break;
             case NavItem.KeyboundBrawler: DrawKeyboundBrawlerPanel(); break;
+            case NavItem.ChocoboRacing: DrawChocoboRacingPanel(); break;
+            case NavItem.Mahjong: DrawMahjongPanel(); break;
             case NavItem.CuffACur: DrawCuffPanel(); break;
             case NavItem.OutOnALimb: DrawLimbPanel(); break;
             case NavItem.FinerMiner: DrawMinerPanel(); break;
@@ -405,6 +429,15 @@ public unsafe partial class PluginUI : Window
             {
                 ImGui.TextDisabled(CoreStrings.NoActiveGateDirector);
             }
+
+            ImGui.TextWrapped(GateDirectorLogger.Describe());
+            var logging = GateDirectorLogger.Enabled;
+            if (ImGui.Checkbox("Log changes to the Dalamud log###SaucyGateDirectorLog", ref logging))
+            {
+                GateDirectorLogger.SetEnabled(logging);
+            }
+
+            ImGui.TextDisabled("Lines start with [GateDirector]. Turn it off after the GATE.");
         });
 
         ImGuiLayout.DrawCollapsingSection(CoreStrings.TripleTriadSolver, "SaucyDebugTriadSolver", ImGuiTreeNodeFlags.None, () =>
@@ -418,13 +451,35 @@ public unsafe partial class PluginUI : Window
             ImGui.SetNextItemWidth(120f * ImGuiHelpers.GlobalScale);
             ImGui.SliderInt("Guesses per move###SaucyGenericGuesses", ref TriadGenericOpponent.GuessesPerMove, 1, 8);
 
+            ImGui.TextUnformatted("Solver for unknown opponents:");
+            ImGui.SameLine();
+            if (ImGui.RadioButton("Guessing###SaucyUnknownGuess", TriadGenericOpponent.Solver == TriadUnknownOpponentSolver.Guessing))
+            {
+                TriadGenericOpponent.Solver = TriadUnknownOpponentSolver.Guessing;
+            }
+
+            ImGui.SameLine();
+            if (ImGui.RadioButton("Look-ahead###SaucyUnknownLook", TriadGenericOpponent.Solver == TriadUnknownOpponentSolver.LookAhead))
+            {
+                TriadGenericOpponent.Solver = TriadUnknownOpponentSolver.LookAhead;
+            }
+
             var npc = TriadRun.lastGameNpc;
             var deck = TriadRun.LastMatchBlueDeck;
-            using (ImRaii.Disabled(npc == null || deck == null || TriadSolverBenchmark.Running))
+            using (ImRaii.Disabled(deck == null || TriadSolverBenchmark.Running))
             {
-                if (ImGui.Button("Compare known vs generic solver###SaucyBenchRun") && npc != null && deck != null)
+                if (ImGui.Button("Compare solvers on the hardest NPCs###SaucyBenchRun") && deck != null)
                 {
-                    TriadSolverBenchmark.Start(npc, deck, _benchmarkGames);
+                    TriadSolverBenchmark.Start(deck, _benchmarkGames);
+                }
+            }
+
+            if (TriadSolverBenchmark.Running)
+            {
+                ImGui.SameLine();
+                if (ImGui.Button("Cancel###SaucyBenchCancel"))
+                {
+                    TriadSolverBenchmark.CancelRequested = true;
                 }
             }
 
@@ -438,12 +493,25 @@ public unsafe partial class PluginUI : Window
             }
 
             ImGui.TextWrapped(npc == null || deck == null
-                ? "Play one match first: it uses the last NPC and your hand from that match."
+                ? "Play one match first: the comparison uses your hand from that match. Use your strongest deck."
                 : $"Last NPC: {npc.Name}");
             if (!string.IsNullOrEmpty(TriadSolverBenchmark.Status))
             {
                 ImGui.TextWrapped(TriadSolverBenchmark.Status);
             }
+        });
+
+        ImGuiLayout.DrawCollapsingSection("Mahjong", "SaucyDebugMahjong", ImGuiTreeNodeFlags.None, DrawMahjongDebug);
+
+        ImGuiLayout.DrawCollapsingSection("Lord of Verminion", "SaucyDebugVerminion", ImGuiTreeNodeFlags.None, () =>
+        {
+            var logging = Verminion.VerminionCommandLogger.Enabled;
+            if (ImGui.Checkbox("Log commands and actions to the Dalamud log###SaucyVerminionLog", ref logging))
+            {
+                Verminion.VerminionCommandLogger.SetEnabled(logging);
+            }
+
+            ImGui.TextDisabled("Lines start with [Verminion]. Turn it off after the match.");
         });
 
         ImGuiLayout.DrawCollapsingSection(CoreStrings.TripleTriadNPCMenu, "SaucyDebugTriadMenu", ImGuiTreeNodeFlags.DefaultOpen, () =>
@@ -489,6 +557,8 @@ public unsafe partial class PluginUI : Window
         Settings,
         TripleTriad,
         KeyboundBrawler,
+        ChocoboRacing,
+        Mahjong,
         CuffACur,
         OutOnALimb,
         FinerMiner,

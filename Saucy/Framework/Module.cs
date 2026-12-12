@@ -105,6 +105,8 @@ public class ModuleManager : IDisposable
             () => new FinerMiner.FinerMinerModule(),
             () => new AirForce.AirForceOne(),
             () => new KeyboundBrawler.KeyboundBrawlerModule(),
+            () => new ChocoboRacing.ChocoboRacingModule(),
+            () => new Mahjong.MahjongModule(),
         ];
         foreach (var factory in factories)
         {

@@ -56,6 +56,9 @@
   <data name="Cache" xml:space="preserve">
     <value>Cache</value>
   </data>
+  <data name="ChocoboRacing" xml:space="preserve">
+    <value>Chocobo-Rennen</value>
+  </data>
   <data name="CollapseMenu" xml:space="preserve">
     <value>Menü einklappen</value>
   </data>
@@ -131,6 +134,9 @@
   <data name="Play" xml:space="preserve">
     <value>Spielen</value>
   </data>
+  <data name="RaceAgainstNPCsOrFriends" xml:space="preserve">
+    <value>Rennen gegen NPCs oder Freunde</value>
+  </data>
   <data name="SaucyDToggleDebugPanels" xml:space="preserve">
     <value>/saucy d → Debug-Fenster umschalten</value>
   </data>
@@ -188,13 +194,13 @@
   <data name="TripleTriadSolver" xml:space="preserve">
     <value>Triple-Triad-Solver</value>
   </data>
-  <data name="SetDalamudSLanguageToX" xml:space="preserve">
-    <value>Stelle Dalamuds eigene Sprache auf {0} (oder nutze Automatisch), um diese Zeichen anzuzeigen.</value>
-  </data>
   <data name="SaucyJumboGoTravelToTheJumboCactpotBroker" xml:space="preserve">
     <value>/saucy jumbo go → zum Jumbo-Glückskaktor-Verkäufer reisen</value>
   </data>
   <data name="SaucyBrawlerGoTravelToTheKeyboundBrawlerEntryNPC" xml:space="preserve">
     <value>/saucy brawler go → zum Anmelde-NPC des Tastenschlägers reisen</value>
+  </data>
+  <data name="DomanMahjong" xml:space="preserve">
+    <value>Domanisches Mahjong</value>
   </data>
 </root>

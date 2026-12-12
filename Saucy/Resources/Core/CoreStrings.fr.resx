@@ -56,6 +56,9 @@
   <data name="Cache" xml:space="preserve">
     <value>Cache</value>
   </data>
+  <data name="ChocoboRacing" xml:space="preserve">
+    <value>Courses de chocobos</value>
+  </data>
   <data name="CollapseMenu" xml:space="preserve">
     <value>Réduire le menu</value>
   </data>
@@ -131,6 +134,9 @@
   <data name="Play" xml:space="preserve">
     <value>Jouer</value>
   </data>
+  <data name="RaceAgainstNPCsOrFriends" xml:space="preserve">
+    <value>courses contre des PNJ ou des amis</value>
+  </data>
   <data name="SaucyDToggleDebugPanels" xml:space="preserve">
     <value>/saucy d → activer/désactiver les panneaux de débogage</value>
   </data>
@@ -188,13 +194,13 @@
   <data name="TripleTriadSolver" xml:space="preserve">
     <value>Solveur Triple Triade</value>
   </data>
-  <data name="SetDalamudSLanguageToX" xml:space="preserve">
-    <value>Réglez la langue de Dalamud sur {0} (ou utilisez Automatique) pour afficher ces caractères.</value>
-  </data>
   <data name="SaucyJumboGoTravelToTheJumboCactpotBroker" xml:space="preserve">
     <value>/saucy jumbo go → aller au vendeur du Méga Cactpot</value>
   </data>
   <data name="SaucyBrawlerGoTravelToTheKeyboundBrawlerEntryNPC" xml:space="preserve">
     <value>/saucy brawler go → aller au PNJ d'inscription de Frappe Fatale</value>
+  </data>
+  <data name="DomanMahjong" xml:space="preserve">
+    <value>Mahjong domien</value>
   </data>
 </root>
