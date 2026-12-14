@@ -6,6 +6,7 @@ using Lumina.Excel.Sheets;
 using Saucy.Mahjong;
 using Saucy.Resources.Games;
 using System;
+using System.Globalization;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -33,7 +34,7 @@ public partial class PluginUI
         return list;
     }
 
-    private static string Capitalize(string text) => text.Length == 0 ? text : char.ToUpper(text[0]) + text[1..];
+    private static string Capitalize(string text) => text.Length == 0 ? text : char.ToUpper(text[0], CultureInfo.CurrentCulture) + text[1..];
 
     private static void DrawMahjongOptions()
     {
@@ -81,7 +82,7 @@ public partial class PluginUI
         ImGui.TextDisabled(Loc.T(MahjongSession.Status));
         ImGui.TextDisabled(Loc.Format(MahjongCfg.WinsOnly ? GamesStrings.WinsLeftThisSessionX : GamesStrings.MatchesLeftThisSessionX,
             MahjongSession.RemainingMatches));
-        if (MahjongAutoPlay.LastDecision.Length > 0)
+        if (C.ShowDebugUi && MahjongAutoPlay.LastDecision.Length > 0)
         {
             ImGui.TextColored(ImGuiColors.DalamudGrey, MahjongAutoPlay.LastDecision);
         }

@@ -1,10 +1,12 @@
 using Dalamud.Game.ClientState.Conditions;
+using ECommons.Automation;
 using ECommons.Automation.UIInput;
 using ECommons.GameHelpers;
 using ECommons.Throttlers;
-using FFXIVClientStructs.FFXIV.Client.Game;
+using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
+using Lumina.Excel.Sheets;
 using Saucy.Framework;
 using Saucy.IPC;
 using Saucy.KeyboundBrawler;
@@ -47,8 +49,6 @@ internal static unsafe class MahjongSession
     private static int matchesDone;
     private static long nextStartAt;
     private static long tableMoveAt;
-    private static int mgpAtMatchStart = -1;
-    private static long rewardUntil;
     private static Task? tablePath;
 
     public static string Status { get; private set; } = "Waiting";
@@ -68,6 +68,12 @@ internal static unsafe class MahjongSession
 
     public static void SetEnabled(bool on)
     {
+        if (on && !MahjongGame.EnsureFunctions())
+        {
+            StopForError();
+            return;
+        }
+
         if (on)
         {
             DisableConflictingModules();
@@ -77,6 +83,12 @@ internal static unsafe class MahjongSession
 
         C.SetModuleEnabled(ModuleNames.Mahjong, on);
         C.Save();
+    }
+
+    public static void StopForError()
+    {
+        SetEnabled(false);
+        Svc.Chat.PrintError(ChatStrings.MahjongHitAnErrorAndIsTurnedOff);
     }
 
     public static void StopForConflict(string enablingName)
@@ -95,13 +107,11 @@ internal static unsafe class MahjongSession
         StopTablePath();
         TableFlowActive = false;
         finishWhenOut = false;
-        mgpAtMatchStart = -1;
         Status = "Waiting";
     }
 
     public static void Tick()
     {
-        TickRewards();
         if (!Player.Available)
         {
             return;
@@ -110,26 +120,33 @@ internal static unsafe class MahjongSession
         if (IsInMatch)
         {
             StopTablePath();
-            if (mgpAtMatchStart < 0)
-            {
-                mgpAtMatchStart = GetMgp();
-            }
-
             Status = "Playing";
             nextStartAt = Environment.TickCount64 + CooldownMs;
-            return;
-        }
-
-        if (finishWhenOut && !TryGetAddonByName<AtkUnitBase>("EmjRankResult", out _))
-        {
-            Svc.Chat.Print(Loc.Format(ChatStrings.MahjongFinishedXMatchesTurningItOff, matchesDone));
-            SetEnabled(false);
             return;
         }
 
         if (Environment.TickCount64 < nextStartAt || !Player.Interactable || !IsScreenReady() ||
             Svc.Condition[ConditionFlag.BetweenAreas] || Svc.Condition[ConditionFlag.BetweenAreas51])
         {
+            Status = "Waiting";
+            return;
+        }
+
+        if (finishWhenOut)
+        {
+            if (!TryGetAddonByName<AtkUnitBase>("EmjRankResult", out _))
+            {
+                Svc.Chat.Print(Loc.Format(ChatStrings.MahjongFinishedXMatchesTurningItOff, matchesDone));
+                SetEnabled(false);
+            }
+
+            return;
+        }
+
+        if (!DutyConfirmHelper.IsVisible() && !Svc.Condition[ConditionFlag.InDutyQueue] && !Svc.Condition[ConditionFlag.WaitingForDutyFinder] &&
+            !GoldSaucerGateRunner.MayQueue(ModuleNames.Mahjong))
+        {
+            TableFlowActive = false;
             Status = "Waiting";
             return;
         }
@@ -156,37 +173,13 @@ internal static unsafe class MahjongSession
                 stats.MahjongWins++;
             }
         });
-        rewardUntil = Environment.TickCount64 + 20000;
         if (!Cfg.WinsOnly || won)
         {
             matchesDone++;
         }
 
         C.Save();
-        finishWhenOut = RemainingMatches == 0;
-    }
-
-    private static void TickRewards()
-    {
-        if (mgpAtMatchStart < 0 || IsInMatch || Environment.TickCount64 > rewardUntil)
-        {
-            return;
-        }
-
-        var mgp = GetMgp();
-        if (mgp > mgpAtMatchStart)
-        {
-            var gained = mgp - mgpAtMatchStart;
-            C.UpdateStats(stats => stats.MahjongMGP += gained);
-            C.Save();
-            mgpAtMatchStart = -1;
-        }
-    }
-
-    private static int GetMgp()
-    {
-        var inventory = InventoryManager.Instance();
-        return inventory != null ? (int)inventory->GetGoldSaucerCoin() : -1;
+        finishWhenOut = RemainingMatches == 0 && !GoldSaucerGateRunner.Owns(ModuleNames.Mahjong);
     }
 
     private static void TickTable()
@@ -263,7 +256,13 @@ internal static unsafe class MahjongSession
             Status = "In queue";
             if (EzThrottler.Throttle("Saucy.Mahjong.Commence", 2000))
             {
-                DutyConfirmHelper.TryCommence();
+                var popped = ContentsFinder.Instance()->QueueInfo.PoppedQueueEntry;
+                var isMahjong = IsMahjongDuty(popped);
+                Svc.Log.Information($"[Mahjong] Pop-up: {popped.ContentType} {popped.Id}, accepting: {isMahjong}");
+                if (isMahjong)
+                {
+                    DutyConfirmHelper.TryCommence();
+                }
             }
 
             return;
@@ -278,9 +277,7 @@ internal static unsafe class MahjongSession
 
         Status = "Queuing";
         var agent = AgentContentsFinder.Instance();
-        var selected = agent->SelectedDuty;
-        var isSelected = selected.ContentType == ContentsType.Regular && selected.Id == Cfg.Source;
-        if (!TryGetAddonByName<AtkUnitBase>("ContentsFinder", out var finder) || !finder->IsReady() || !isSelected)
+        if (!TryGetAddonByName<AtkUnitBase>("ContentsFinder", out var finder) || !finder->IsReady() || !IsConfiguredMatch(agent->SelectedDuty))
         {
             if (EzThrottler.Throttle("Saucy.Mahjong.OpenFinder", 2500))
             {
@@ -290,10 +287,46 @@ internal static unsafe class MahjongSession
             return;
         }
 
+        if (agent->SelectedContent.Count != 1 || !IsConfiguredMatch(agent->SelectedContent[0]))
+        {
+            if (EzThrottler.Throttle("Saucy.Mahjong.TickMatch", 1000))
+            {
+                TickMatchCheckbox(agent, finder);
+            }
+
+            return;
+        }
+
         var join = finder->GetComponentButtonById(JoinButtonNodeId);
         if (join != null && join->IsEnabled && join->AtkResNode->IsVisible() && EzThrottler.Throttle("Saucy.Mahjong.Join", 5000))
         {
             join->ClickAddonButton(finder);
+        }
+    }
+
+    private static bool IsConfiguredMatch(ContentsId duty) =>
+        duty.ContentType == ContentsType.Regular && duty.Id == Cfg.Source;
+
+    private static bool IsMahjongDuty(ContentsId duty) =>
+        duty.ContentType == ContentsType.Regular &&
+        Svc.Data.GetExcelSheet<ContentFinderCondition>().GetRowOrDefault(duty.Id)?.TerritoryType.RowId == MahjongSources.DutyTerritory;
+
+    private static void TickMatchCheckbox(AgentContentsFinder* agent, AtkUnitBase* finder)
+    {
+        if (agent->SelectedContent.Count > 0)
+        {
+            Callback.Fire(finder, true, 13);
+            return;
+        }
+
+        for (var i = 0; i < agent->ContentList.Count; i++)
+        {
+            var entry = agent->ContentList[i].Value;
+            if (entry != null && IsConfiguredMatch(entry->Id))
+            {
+                Callback.Fire(finder, true, 3, (uint)(i + 1));
+                return;
+            }
         }
     }
 
@@ -309,6 +342,7 @@ internal static unsafe class MahjongSession
 
     private static void DisableConflictingModules()
     {
+        ChocoboBreeding.StableErrand.Stop();
         var label = ModuleDisplayNames.Mahjong;
         void Disabled(string name) => DuoLog.Warning(Loc.Format(ChatStrings.DisabledXToEnableX, Loc.T(name), Loc.T(label)));
 

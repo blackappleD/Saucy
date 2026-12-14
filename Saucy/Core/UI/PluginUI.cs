@@ -137,17 +137,9 @@ public unsafe partial class PluginUI : Window
             _selectedNav = NavItem.Debug;
             IsOpen = true;
         }
-        else
+        else if (_selectedNav == NavItem.Debug)
         {
-            if (_selectedNav is NavItem.Debug or NavItem.Mahjong)
-            {
-                _selectedNav = NavItem.Home;
-            }
-
-            if (Mahjong.MahjongSession.IsEnabled)
-            {
-                Mahjong.MahjongSession.SetEnabled(false);
-            }
+            _selectedNav = NavItem.Home;
         }
     }
 
@@ -218,13 +210,16 @@ public unsafe partial class PluginUI : Window
         DrawTitleBarVersion(TitleBarButtons.Count, AllowPinning || AllowClickthrough);
     }
 
+    private static bool IsVisible(Page page) =>
+        C.ShowDebugUi || page.Item != NavItem.Debug;
+
     private void DrawMenu(bool iconsOnly, bool narrow)
     {
         using var spacing = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, new Vector2(4f, 2f) * ImGuiHelpers.GlobalScale);
         var group = "";
         foreach (var page in Pages)
         {
-            if (page.Item is NavItem.Debug or NavItem.Mahjong && !C.ShowDebugUi)
+            if (!IsVisible(page))
             {
                 continue;
             }
@@ -365,7 +360,7 @@ public unsafe partial class PluginUI : Window
         return true;
     }
 
-    private static unsafe bool CanDraw(string text)
+    private static bool CanDraw(string text)
     {
         var font = ImGui.GetFont();
         foreach (var character in text)
@@ -387,7 +382,7 @@ public unsafe partial class PluginUI : Window
             case NavItem.Settings: DrawSettingsPanel(); break;
             case NavItem.TripleTriad: DrawTriadPanel(); break;
             case NavItem.KeyboundBrawler: DrawKeyboundBrawlerPanel(); break;
-            case NavItem.ChocoboRacing: DrawChocoboRacingPanel(); break;
+            case NavItem.ChocoboRacing: DrawChocoboPanel(); break;
             case NavItem.Mahjong: DrawMahjongPanel(); break;
             case NavItem.CuffACur: DrawCuffPanel(); break;
             case NavItem.OutOnALimb: DrawLimbPanel(); break;

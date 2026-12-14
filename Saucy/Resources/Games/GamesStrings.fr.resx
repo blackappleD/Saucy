@@ -243,7 +243,7 @@
     <value>Plugin facultatif pour rejoindre automatiquement la zone sûre. Les superpositions fonctionnent aussi sans lui.</value>
   </data>
   <data name="OptionalPluginsForWalkingToTheBrokerAlsoUsedBySaucyJumboGo" xml:space="preserve">
-    <value>Plugins facultatifs pour rejoindre le vendeur du Méga Cactpot, aussi utilisés par /saucy jumbo go.</value>
+    <value>Facultatifs, nécessaires uniquement pour les déplacements. Avec eux, /saucy jumbo go vous conduit à l’hôtesse du Méga Cactpot où que vous soyez, puis Saucy peut vous mener au vendeur du Méga Cactpot.</value>
   </data>
   <data name="OptionalPluginsForWalkingToTheEntryNPCAlsoUsedBySaucyBrawlerGo" xml:space="preserve">
     <value>Plugins facultatifs pour rejoindre le PNJ d'inscription, aussi utilisés par /saucy brawler go.</value>
@@ -444,7 +444,7 @@
     <value>Approchez-vous de la machine Oh, la hache !, choisissez le nombre de parties, puis Saucy les enchaîne.</value>
   </data>
   <data name="WalksYouToTheJumboCactpotBroker" xml:space="preserve">
-    <value>Vous conduit au vendeur du Méga Cactpot.</value>
+    <value>Vous conduit à l’hôtesse du Méga Cactpot où que vous soyez, puis au vendeur du Méga Cactpot.</value>
   </data>
   <data name="WalksYouToTheKeyboundBrawlerEntryNPC" xml:space="preserve">
     <value>Vous conduit au PNJ d'inscription de Frappe Fatale.</value>
@@ -481,12 +481,6 @@
   </data>
   <data name="FinalSprintFromHelp" xml:space="preserve">
     <value>Saucy répartit l'endurance pour qu'elle dure toute la course, puis sprinte à fond une fois la course arrivée à ce point.</value>
-  </data>
-  <data name="EaseOffWhenLathered" xml:space="preserve">
-    <value>Ralentir en cas d'épuisement</value>
-  </data>
-  <data name="EaseOffWhenLatheredHelp" xml:space="preserve">
-    <value>Tant que ton chocobo est épuisé, Saucy relâche l'accélérateur un instant toutes les quelques secondes pour économiser l'endurance.</value>
   </data>
   <data name="Abilities" xml:space="preserve">
     <value>Capacités</value>
@@ -526,5 +520,170 @@
   </data>
   <data name="AcceptingTheChallenge" xml:space="preserve">
     <value>Acceptation du défi</value>
+  </data>
+  <data name="Breeding" xml:space="preserve">
+    <value>Élevage</value>
+  </data>
+  <data name="NextStep" xml:space="preserve">
+    <value>Prochaine étape</value>
+  </data>
+  <data name="YourChocobo" xml:space="preserve">
+    <value>Votre chocobo de course</value>
+  </data>
+  <data name="FormsInYourBags" xml:space="preserve">
+    <value>Certificats dans votre inventaire</value>
+  </data>
+  <data name="NoRegistrationFormsInYourBags" xml:space="preserve">
+    <value>Aucun certificat de chocobo de course dans votre inventaire.</value>
+  </data>
+  <data name="ReadingYourChocobo" xml:space="preserve">
+    <value>Lecture de votre chocobo...</value>
+  </data>
+  <data name="YourChocoboCannotBeReadDuringADuty" xml:space="preserve">
+    <value>Votre chocobo ne peut pas être lu pendant une mission.</value>
+  </data>
+  <data name="RankXExpYOfZ" xml:space="preserve">
+    <value>Rang {0}, expérience {1}/{2}</value>
+  </data>
+  <data name="PedigreeXRatingYClassZ" xml:space="preserve">
+    <value>Niveau du pedigree {0}, cote {1}, classe {2}</value>
+  </data>
+  <data name="TrainingSessionsLeftX" xml:space="preserve">
+    <value>Sessions restantes : {0}</value>
+  </data>
+  <data name="BreedingCapacityX" xml:space="preserve">
+    <value>Saillies : {0}</value>
+  </data>
+  <data name="BuyXFromTheFeathertrader" xml:space="preserve">
+    <value>Pour commencer, achetez « {0} » à la maquignonne.</value>
+  </data>
+  <data name="RegisterXWithTheRaceChocoboTrainer" xml:space="preserve">
+    <value>Remettez « {0} » à la dresseuse du Square des chocobos pour l’enregistrer.</value>
+  </data>
+  <data name="YourFledglingIsReadyOnX" xml:space="preserve">
+    <value>Votre jeune chocobo sera prêt le {0}. Récupérez-le alors auprès de Katering au Ranch de Brancharquée.</value>
+  </data>
+  <data name="CollectYourFledglingFromKatering" xml:space="preserve">
+    <value>Récupérez votre jeune chocobo auprès de Katering au Ranch de Brancharquée.</value>
+  </data>
+  <data name="BuyXFromTheTackAndFeedTraderToBreedWithY" xml:space="preserve">
+    <value>Achetez « {0} » à la marchande du Square des chocobos pour l’accoupler avec « {1} ».</value>
+  </data>
+  <data name="TakeXAndYToKateringForAPedigreeZChocobo" xml:space="preserve">
+    <value>Apportez « {0} » et « {1} » à Katering au Ranch de Brancharquée pour obtenir un chocobo de pedigree {2}.</value>
+  </data>
+  <data name="TeachXForMoreRaceEXP" xml:space="preserve">
+    <value>Faites-lui apprendre « {0} » par la dresseuse pour gagner plus d’expérience en course.</value>
+  </data>
+  <data name="RaceUntilRankX" xml:space="preserve">
+    <value>Courir jusqu’au rang {0}</value>
+  </data>
+  <data name="UseYourXTrainingSessionsWithGrade3Feed" xml:space="preserve">
+    <value>Utilisez vos {0} sessions auprès de la dresseuse avec du fourrage spécial EX-III.</value>
+  </data>
+  <data name="RetireYourChocoboAtTheRaceChocoboTrainer" xml:space="preserve">
+    <value>Mettez votre chocobo à la retraite auprès de la dresseuse du Square des chocobos. Cette action est irréversible.</value>
+  </data>
+  <data name="PraiseDressageWhenYouRetireIt" xml:space="preserve">
+    <value>Au moment des adieux, félicitez sa compétence apprise. Un jeune chocobo pourra alors en hériter.</value>
+  </data>
+  <data name="YourPedigree9ChocoboIsFullyRaised" xml:space="preserve">
+    <value>Votre chocobo de pedigree 9 est entièrement élevé.</value>
+  </data>
+  <data name="CheckingYourChocobosRank" xml:space="preserve">
+    <value>Vérification du rang de votre chocobo</value>
+  </data>
+  <data name="HaveTheRaceChocoboTrainerRemoveXWithY" xml:space="preserve">
+    <value>Faites oublier « {0} » par la dresseuse avec « {1} ». Les courses enseignent des compétences, et celle-ci occupe la place.</value>
+  </data>
+  <data name="DoThisForMeXMGP" xml:space="preserve">
+    <value>Le faire pour moi ({0} MGP)</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Arrêter</value>
+  </data>
+  <data name="TravellingToChocoboSquare" xml:space="preserve">
+    <value>En route vers le Square des chocobos</value>
+  </data>
+  <data name="BuyingAtTheTackAndFeedTrader" xml:space="preserve">
+    <value>Achat auprès de la marchande</value>
+  </data>
+  <data name="AtTheRaceChocoboTrainer" xml:space="preserve">
+    <value>Auprès de la dresseuse</value>
+  </data>
+  <data name="TakeMeToTheTrainer" xml:space="preserve">
+    <value>M’emmener à la dresseuse</value>
+  </data>
+  <data name="YourTurnAnswerTheTrainer" xml:space="preserve">
+    <value>À vous de jouer : répondez à la dresseuse</value>
+  </data>
+  <data name="DoThisForMe" xml:space="preserve">
+    <value>Le faire pour moi</value>
+  </data>
+  <data name="DoThisForMeXGil" xml:space="preserve">
+    <value>Le faire pour moi ({0} gils)</value>
+  </data>
+  <data name="TravellingToKatering" xml:space="preserve">
+    <value>En route vers Katering</value>
+  </data>
+  <data name="TalkingToKatering" xml:space="preserve">
+    <value>En conversation avec Katering</value>
+  </data>
+  <data name="TravellingToTheFeathertrader" xml:space="preserve">
+    <value>En route vers la maquignonne</value>
+  </data>
+  <data name="BuyingAtTheFeathertrader" xml:space="preserve">
+    <value>Achat auprès de la maquignonne</value>
+  </data>
+  <data name="AnswerTheRetiringQuestionsForMe" xml:space="preserve">
+    <value>Répondre à ma place aux questions de mise à la retraite</value>
+  </data>
+  <data name="AnswerTheRetiringQuestionsForMeHelp" xml:space="preserve">
+    <value>Au rang 40, le bouton met aussi votre chocobo à la retraite et félicite son « Gain d’expérience accru » s’il l’a appris. Cette action est irréversible. Si l’option est désactivée, Saucy ouvre les questions et vous y répondez vous-même.</value>
+  </data>
+  <data name="BreedToPedigree9Automatically" xml:space="preserve">
+    <value>Élever automatiquement jusqu’au pedigree 9</value>
+  </data>
+  <data name="BreedToPedigree9AutomaticallyHelp" xml:space="preserve">
+    <value>Saucy effectue chaque étape : achat, enregistrement, apprentissage, courses, mise à la retraite et saillies, jusqu’à obtenir un chocobo de pedigree 9 au rang 50. La mise à la retraite est irréversible. Tant qu’un jeune chocobo n’est pas prêt, Saucy participe aux GATE. Il se met en pause pendant les missions et reste arrêté après une reconnexion. L’entraînement au fourrage n’a lieu que si vous cochez des attributs dans les options.</value>
+  </data>
+  <data name="BreedingRunCostsXMGPYGilZForManuals" xml:space="preserve">
+    <value>Coûts prévus : {0} MGP et {1} gils, plus les téléportations et jusqu’à {2} MGP de manuels « Gain d’expérience accru III ».</value>
+  </data>
+  <data name="PausedWhileYouAreInADuty" xml:space="preserve">
+    <value>En pause pendant votre mission</value>
+  </data>
+  <data name="FeedTrainingAtPedigree9" xml:space="preserve">
+    <value>Entraîner avec du fourrage EX-III au pedigree 9 :</value>
+  </data>
+  <data name="FeedTrainingAtPedigree9Help" xml:space="preserve">
+    <value>Saucy utilise les sessions d’entraînement de votre chocobo de pedigree 9 pour les attributs cochés, toujours le plus bas en premier, jusqu’à leur maximum. Chaque session consomme un fourrage EX-III. Les sessions ne suffisent que pour environ trois attributs. Sans sélection, aucun entraînement n’a lieu.</value>
+  </data>
+  <data name="FeedTrainingUpToXMGP" xml:space="preserve">
+    <value>Entraînement au fourrage : jusqu’à {0} MGP.</value>
+  </data>
+  <data name="RecommendedAllStatsEvenly" xml:space="preserve">
+    <value>Recommandé (tous les attributs à parts égales)</value>
+  </data>
+  <data name="ChocoboRacingBetweenGATEs" xml:space="preserve">
+    <value>Courses de chocobos entre les JACTA</value>
+  </data>
+  <data name="ChocoboRacingBetweenGATEsHelp" xml:space="preserve">
+    <value>Utilise la piste de la page des courses de chocobos. Ne s’inscrit que si la prochaine JACTA est dans au moins 5 minutes, pour revenir à temps. Sans chocobo de course, Saucy attend.</value>
+  </data>
+  <data name="DomanMahjongBetweenGATEs" xml:space="preserve">
+    <value>Mahjong domien entre les JACTA</value>
+  </data>
+  <data name="DomanMahjongBetweenGATEsHelp" xml:space="preserve">
+    <value>Utilise la partie choisie sur la page du mahjong. Ne commence que si la prochaine JACTA est dans au moins 10 minutes et ne quitte jamais une partie en cours : une longue partie ou file d’attente peut donc vous faire manquer une JACTA.</value>
+  </data>
+  <data name="CompleteTheQuestXToUnlockCovering" xml:space="preserve">
+    <value>L’élevage nécessite la quête « {0} », donnée par l’écuyère du Square des chocobos. Elle est disponible dès que l’un de vos chocobos de course a atteint le rang 40.</value>
+  </data>
+  <data name="LetQuestionableDoTheQuest" xml:space="preserve">
+    <value>Laisser Questionable faire la quête</value>
+  </data>
+  <data name="QuestionableIsDoingTheQuest" xml:space="preserve">
+    <value>Questionable fait la quête pour l’élevage</value>
   </data>
 </root>

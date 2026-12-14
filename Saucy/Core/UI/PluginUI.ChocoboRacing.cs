@@ -1,8 +1,8 @@
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility.Raii;
+using ECommons.ImGuiMethods;
 using Lumina.Excel.Sheets;
 using Saucy.ChocoboRacing;
 using Saucy.Resources.Games;
@@ -11,7 +11,7 @@ using System.Collections.Generic;
 
 namespace Saucy;
 
-public unsafe partial class PluginUI
+public partial class PluginUI
 {
     private static readonly ChocoboRaceRoulette[] RaceRoulettes =
     [
@@ -34,6 +34,11 @@ public unsafe partial class PluginUI
 
     private static ChocoboRacingSettings RaceCfg => C.ChocoboRacing;
 
+    private static void DrawChocoboPanel() =>
+        ImGuiEx.EzTabBar("###Chocobo",
+            ($"{GamesStrings.Racing}###SaucyChocoboRacing", DrawChocoboRacingPanel, null, false),
+            ($"{GamesStrings.Breeding}###SaucyChocoboBreeding", DrawChocoboBreedingPanel, null, false));
+
     private static void DrawChocoboRacingPanel()
     {
         SaucyTheme.DrawCard(GamesStrings.Options, null, DrawChocoboRacingOptions);
@@ -41,6 +46,22 @@ public unsafe partial class PluginUI
         SaucyTheme.DrawCard(GamesStrings.Pacing, null, DrawChocoboRacePacing);
         SaucyTheme.DrawCard(GamesStrings.Items, null, DrawChocoboRaceItems);
         SaucyTheme.DrawCard(GamesStrings.Abilities, null, DrawChocoboRaceAbilities);
+        if (C.ShowDebugUi)
+        {
+            SaucyTheme.DrawCard("Debug", null, DrawChocoboRaceDebug);
+        }
+    }
+
+    private static void DrawChocoboRaceDebug()
+    {
+        var overlay = RaceCfg.ShowSteeringOverlay;
+        if (ImGui.Checkbox("Show steering overlay###SaucyRaceSteeringOverlay", ref overlay))
+        {
+            RaceCfg.ShowSteeringOverlay = overlay;
+            C.Save();
+        }
+
+        ImGuiComponents.HelpMarker("Draws the lanes ahead, where the steering is heading, where the chocobo would stop if it let go now, and the panel or box it has picked. Only while the debug UI is on.");
     }
 
     private static string RouletteName(ChocoboRaceRoulette roulette) =>
@@ -90,17 +111,12 @@ public unsafe partial class PluginUI
         }
 
         ImGui.TextDisabled(Loc.T(ChocoboRacingSession.Status));
-        ImGui.TextDisabled(Loc.Format(RaceCfg.WinsOnly ? GamesStrings.WinsLeftThisSessionX : GamesStrings.RacesLeftThisSessionX,
-            ChocoboRacingSession.RemainingRaces));
+        ImGui.TextDisabled(RaceCfg.RankGoal > 0
+            ? Loc.Format(GamesStrings.RaceUntilRankX, RaceCfg.RankGoal)
+            : Loc.Format(RaceCfg.WinsOnly ? GamesStrings.WinsLeftThisSessionX : GamesStrings.RacesLeftThisSessionX, ChocoboRacingSession.RemainingRaces));
         if (ChocoboRaceDriver.IsPausedForManualInput)
         {
             ImGui.TextColored(ImGuiColors.DalamudYellow, Loc.Format(GamesStrings.ManualInputDetectedControlPausedX, ChocoboRaceDriver.ManualPauseSecondsLeft));
-        }
-
-        if (ChocoboRaceDriver.MissingKeybinds.Count > 0)
-        {
-            ImGui.TextColored(ImGuiColors.DalamudRed,
-                Loc.Format(GamesStrings.SetTheseKeybindsWithoutAModifierKeyX, string.Join(", ", ChocoboRaceDriver.MissingKeybinds)));
         }
     }
 
@@ -181,15 +197,6 @@ public unsafe partial class PluginUI
         }
 
         ImGuiComponents.HelpMarker(GamesStrings.FinalSprintFromHelp);
-
-        var lathered = RaceCfg.EaseWhenLathered;
-        if (ImGui.Checkbox($"{GamesStrings.EaseOffWhenLathered}###SaucyRaceLathered", ref lathered))
-        {
-            RaceCfg.EaseWhenLathered = lathered;
-            C.Save();
-        }
-
-        ImGuiComponents.HelpMarker(GamesStrings.EaseOffWhenLatheredHelp);
     }
 
     private static void DrawChocoboRaceAbilities()

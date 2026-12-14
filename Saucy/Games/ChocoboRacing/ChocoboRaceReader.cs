@@ -1,13 +1,19 @@
-using Dalamud.Game.ClientState.Keys;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.GoldSaucer;
-using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Excel.Sheets;
 using System.Linq;
 
 namespace Saucy.ChocoboRacing;
+
+internal enum RaceHudState
+{
+    None,
+    Lathered,
+    Sprint,
+    Tireless,
+}
 
 internal static unsafe class ChocoboRaceReader
 {
@@ -61,11 +67,10 @@ internal static unsafe class ChocoboRaceReader
         return false;
     }
 
-    public static bool IsLathered()
+    public static RaceHudState GetHudState()
     {
-        var addon = (AtkUnitBase*)Svc.GameGui.GetAddonByName("_RaceChocoboParameter").Address;
-        var node = addon != null && addon->IsReady ? addon->GetNodeById(3) : null;
-        return node != null && node->IsVisible();
+        var data = AtkStage.Instance()->GetNumberArrayData(NumberArrayType.RaceChocobo);
+        return data != null && data->Size > 6 ? (RaceHudState)data->IntArray[6] : RaceHudState.None;
     }
 
     public static bool TryGetRacerAhead(out RaceChocoboDirector.Racer ahead)
@@ -81,33 +86,6 @@ internal static unsafe class ChocoboRaceReader
             if (director->Racers[i].CurrentPlace == local.CurrentPlace - 1)
             {
                 ahead = director->Racers[i];
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    public static bool TryGetKey(InputId input, out VirtualKey key)
-    {
-        key = VirtualKey.NO_KEY;
-        var inputData = UIInputData.Instance();
-        if (inputData == null)
-        {
-            return false;
-        }
-
-        var keybind = inputData->GetKeybind(input);
-        if (keybind == null)
-        {
-            return false;
-        }
-
-        foreach (var setting in keybind->KeySettings)
-        {
-            if (setting.Key != 0 && setting.KeyModifier == 0)
-            {
-                key = (VirtualKey)setting.Key;
                 return true;
             }
         }

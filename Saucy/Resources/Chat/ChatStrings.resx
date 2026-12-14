@@ -56,6 +56,9 @@
   <data name="ChocoboRacingNeedsTheseKeybindsWithoutAModifierKeyX" xml:space="preserve">
     <value>[Saucy] Chocobo Racing needs these keybinds set without a modifier key: {0}.</value>
   </data>
+  <data name="ChocoboRacingNowRunsRacesWithRewards" xml:space="preserve">
+    <value>[Saucy] Chocobo Racing now runs races with rewards. Your old track gave no EXP or MGP. You can change it back on the Chocobo Racing page.</value>
+  </data>
   <data name="CouldNotEnterThisGATEWaitingForTheNextOne" xml:space="preserve">
     <value>[Saucy] Could not enter this GATE. Waiting for the next one.</value>
   </data>
@@ -218,5 +221,29 @@ Saucy cannot path there — enter via Duty Finder.</value>
   </data>
   <data name="MahjongFinishedXMatchesTurningItOff" xml:space="preserve">
     <value>[Saucy] Doman Mahjong finished {0} matches. Turning it off.</value>
+  </data>
+  <data name="MahjongHitAnErrorAndIsTurnedOff" xml:space="preserve">
+    <value>[Saucy] Doman Mahjong hit an error and is turned off. If a match is running, finish it yourself.</value>
+  </data>
+  <data name="YourChocoboReachedRankXChocoboRacingIsOffNextY" xml:space="preserve">
+    <value>[Saucy] Your chocobo reached rank {0}. Chocobo Racing is off. Next: {1}</value>
+  </data>
+  <data name="ChocoboErrandStopped" xml:space="preserve">
+    <value>[Saucy] Something unexpected happened, so Saucy stopped. Nothing more will be bought.</value>
+  </data>
+  <data name="ChocoboRetireYourTurn" xml:space="preserve">
+    <value>[Saucy] Your turn: answer the trainer yourself. Retiring cannot be undone.</value>
+  </data>
+  <data name="AutomaticBreedingDone" xml:space="preserve">
+    <value>[Saucy] Automatic breeding is done: your pedigree level 9 chocobo has reached rank 50.</value>
+  </data>
+  <data name="AutomaticBreedingStopped" xml:space="preserve">
+    <value>[Saucy] Automatic breeding stopped.</value>
+  </data>
+  <data name="AutomaticBreedingStoppedAtX" xml:space="preserve">
+    <value>[Saucy] Automatic breeding stopped at this step: {0}</value>
+  </data>
+  <data name="AutomaticBreedingStoppedFormMissing" xml:space="preserve">
+    <value>[Saucy] Automatic breeding stopped: there is no retired or fledgling chocobo form in your bags. Saucy does not start over by itself.</value>
   </data>
 </root>

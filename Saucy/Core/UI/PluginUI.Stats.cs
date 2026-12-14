@@ -23,12 +23,9 @@ public partial class PluginUI
         DrawStatsCard(CoreStrings.AirForceOne, AirForceHeadline(life), () => DrawAirForceRows(life, sess));
         DrawStatsCard(Loc.T(ModuleDisplayNames.KeyboundBrawler), BrawlerHeadline(life), () => DrawBrawlerRows(life, sess));
         DrawStatsCard(Loc.T(ModuleDisplayNames.ChocoboRacing), ChocoboRacingHeadline(life), () => DrawChocoboRacingRows(life, sess));
-        if (C.ShowDebugUi)
-        {
-            DrawStatsCard(Loc.T(ModuleDisplayNames.Mahjong),
-                life.MahjongMatches == 0 ? StatsStrings.NoGamesPlayed : Loc.Format(StatsStrings.XGames, life.MahjongMatches.ToString("N0")),
-                () => DrawMahjongRows(life, sess));
-        }
+        DrawStatsCard(Loc.T(ModuleDisplayNames.Mahjong),
+            life.MahjongMatches == 0 ? StatsStrings.NoGamesPlayed : Loc.Format(StatsStrings.XGames, life.MahjongMatches.ToString("N0")),
+            () => DrawMahjongRows(life, sess));
     }
 
     private static void DrawStatsToolbar()
@@ -219,8 +216,6 @@ public partial class PluginUI
             perHour: SessionCountPerHour(sess.MahjongMatches, hours));
         StatsRow(StatsStrings.Wins, life.MahjongWins, sess.MahjongWins,
             perHour: SessionCountPerHour(sess.MahjongWins, hours));
-        StatsRow(StatsStrings.MGPWon, life.MahjongMGP, sess.MahjongMGP, true,
-            perHour: SessionMgpPerHour(sess.MahjongMGP, hours));
     }
 
     private static (string display, string? tooltip) TopNpcCell(Stats s)

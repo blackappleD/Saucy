@@ -56,6 +56,9 @@
   <data name="ChocoboRacingNeedsTheseKeybindsWithoutAModifierKeyX" xml:space="preserve">
     <value>[Saucy] チョコボレースには、修飾キーなしで次のキー割り当てが必要です：{0}。</value>
   </data>
+  <data name="ChocoboRacingNowRunsRacesWithRewards" xml:space="preserve">
+    <value>[Saucy] チョコボレースは、報酬ありのレースを走るようになりました。これまでのコースでは経験値もMGPも獲得できませんでした。チョコボレースのページで元に戻せます。</value>
+  </data>
   <data name="CouldNotEnterThisGATEWaitingForTheNextOne" xml:space="preserve">
     <value>[Saucy] このGATEに参加できませんでした。次の開催を待ちます。</value>
   </data>
@@ -218,5 +221,29 @@
   </data>
   <data name="MahjongFinishedXMatchesTurningItOff" xml:space="preserve">
     <value>[Saucy] ドマ式麻雀を{0}回終えました。オフにします。</value>
+  </data>
+  <data name="MahjongHitAnErrorAndIsTurnedOff" xml:space="preserve">
+    <value>[Saucy] ドマ式麻雀でエラーが発生したため、オフにしました。対局中の場合は、自分で最後まで打ってください。</value>
+  </data>
+  <data name="YourChocoboReachedRankXChocoboRacingIsOffNextY" xml:space="preserve">
+    <value>[Saucy] チョコボがランク{0}になりました。チョコボレースをオフにしました。次：{1}</value>
+  </data>
+  <data name="ChocoboErrandStopped" xml:space="preserve">
+    <value>[Saucy] 想定外のことが起きたため停止しました。これ以上購入しません。</value>
+  </data>
+  <data name="ChocoboRetireYourTurn" xml:space="preserve">
+    <value>[Saucy] 調教師の質問には自分で答えてください。引退は取り消せません。</value>
+  </data>
+  <data name="AutomaticBreedingDone" xml:space="preserve">
+    <value>[Saucy] 自動育成が完了しました。血統レベル9のチョコボがランク50になりました。</value>
+  </data>
+  <data name="AutomaticBreedingStopped" xml:space="preserve">
+    <value>[Saucy] 自動育成を停止しました。</value>
+  </data>
+  <data name="AutomaticBreedingStoppedAtX" xml:space="preserve">
+    <value>[Saucy] 自動育成は次の手順で停止しました：{0}</value>
+  </data>
+  <data name="AutomaticBreedingStoppedFormMissing" xml:space="preserve">
+    <value>[Saucy] 自動育成を停止しました。所持品に引退チョコボや新羽チョコボの登録証がありません。自動で最初からやり直すことはありません。</value>
   </data>
 </root>

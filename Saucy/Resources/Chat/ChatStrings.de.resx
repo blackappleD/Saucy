@@ -50,6 +50,9 @@
   <data name="ChocoboRacingNeedsTheseKeybindsWithoutAModifierKeyX" xml:space="preserve">
     <value>[Saucy] Chocobo-Rennen braucht diese Tastenbelegungen ohne Zusatztaste: {0}.</value>
   </data>
+  <data name="ChocoboRacingNowRunsRacesWithRewards" xml:space="preserve">
+    <value>[Saucy] Chocobo-Rennen fährt jetzt Rennen mit Belohnungen. Deine bisherige Strecke gab weder Routine noch MGP. Du kannst das auf der Seite „Chocobo-Rennen“ zurückstellen.</value>
+  </data>
   <data name="CouldNotEnterThisGATEWaitingForTheNextOne" xml:space="preserve"><value>[Saucy] Dieses GATE konnte nicht betreten werden. Warte auf das nächste.</value></data>
   <data name="CouldNotFindDeckXInTheSelectionList" xml:space="preserve"><value>[Saucy] Deck {0} nicht in der Auswahlliste gefunden.</value></data>
   <data name="CouldNotOpenTripleTriadWithThisNPC" xml:space="preserve"><value>[Saucy] Triple Triad mit diesem NPC konnte nicht gestartet werden.</value></data>
@@ -115,5 +118,29 @@ Saucy kann dort keinen Weg finden – betrete ihn über die Inhaltssuche.</value
   </data>
   <data name="MahjongFinishedXMatchesTurningItOff" xml:space="preserve">
     <value>[Saucy] Domanisches Mahjong hat {0} Partien beendet und wird ausgeschaltet.</value>
+  </data>
+  <data name="MahjongHitAnErrorAndIsTurnedOff" xml:space="preserve">
+    <value>[Saucy] Domanisches Mahjong wurde wegen eines Fehlers ausgeschaltet. Läuft gerade eine Partie, spiel sie selbst zu Ende.</value>
+  </data>
+  <data name="YourChocoboReachedRankXChocoboRacingIsOffNextY" xml:space="preserve">
+    <value>[Saucy] Dein Chocobo hat Rang {0} erreicht. Chocobo-Rennen ist aus. Als Nächstes: {1}</value>
+  </data>
+  <data name="ChocoboErrandStopped" xml:space="preserve">
+    <value>[Saucy] Es ist etwas Unerwartetes passiert, daher hat Saucy angehalten. Es wird nichts mehr gekauft.</value>
+  </data>
+  <data name="ChocoboRetireYourTurn" xml:space="preserve">
+    <value>[Saucy] Du bist dran: Antworte der Trainerin selbst. Der Ruhestand kann nicht rückgängig gemacht werden.</value>
+  </data>
+  <data name="AutomaticBreedingDone" xml:space="preserve">
+    <value>[Saucy] Die automatische Zucht ist fertig: Dein Chocobo mit Zuchtqualität 9 hat Rang 50 erreicht.</value>
+  </data>
+  <data name="AutomaticBreedingStopped" xml:space="preserve">
+    <value>[Saucy] Die automatische Zucht wurde angehalten.</value>
+  </data>
+  <data name="AutomaticBreedingStoppedAtX" xml:space="preserve">
+    <value>[Saucy] Die automatische Zucht wurde bei diesem Schritt angehalten: {0}</value>
+  </data>
+  <data name="AutomaticBreedingStoppedFormMissing" xml:space="preserve">
+    <value>[Saucy] Die automatische Zucht wurde angehalten: In deinem Inventar sind keine Papiere eines Chocobos im Ruhestand oder eines Jung-Chocobos. Saucy fängt nicht von selbst neu an.</value>
   </data>
 </root>

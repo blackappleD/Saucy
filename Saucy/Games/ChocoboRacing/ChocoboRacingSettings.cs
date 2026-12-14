@@ -18,17 +18,23 @@ public enum ChocoboRaceRoulette : byte
 [Serializable]
 public class ChocoboRacingSettings
 {
-    public ChocoboRaceRoulette Roulette { get; set; } = ChocoboRaceRoulette.RandomNpc;
+    public ChocoboRaceRoulette Roulette { get; set; } = ChocoboRaceRoulette.Random;
     public int RaceCount { get; set; } = 1;
     public bool WinsOnly { get; set; }
+    public int RankGoal { get; set; }
+    public bool RetireAutomatically { get; set; }
+    public bool TrainRecommendedStats { get; set; }
+    public List<int> TrainedStats { get; set; } = [];
+    public bool StartedByBreedingRun { get; set; }
+    public bool StartedByGateRunner { get; set; }
     public int PingCorrection { get; set; }
     public int CooldownSeconds { get; set; } = 1;
     public bool FreeLane { get; set; }
     public int PreferredLaneMin { get; set; } = 3;
     public int PreferredLaneMax { get; set; } = 4;
     public int FinalSprintPercent { get; set; } = 92;
-    public bool EaseWhenLathered { get; set; }
     public List<uint> ExcludedItems { get; set; } = [];
     public bool UseAbilities { get; set; } = true;
     public List<uint> ExcludedAbilities { get; set; } = [];
+    public bool ShowSteeringOverlay { get; set; } // debug only
 }

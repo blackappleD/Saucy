@@ -92,8 +92,29 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
         C.MigrateToBackgroundCpuCores();
         C.MigrateToLanguageCode();
         C.MigrateToBellTrips();
+        var movedToRaceRewards = C.MigrateToRaceRewards();
         C.SetModuleEnabled(ModuleNames.Mahjong, false);
+        if (C.ChocoboRacing.StartedByBreedingRun || C.ChocoboRacing.StartedByGateRunner)
+        {
+            C.ChocoboRacing.StartedByBreedingRun = false;
+            C.ChocoboRacing.StartedByGateRunner = false;
+            C.ChocoboRacing.RankGoal = 0;
+            C.SetModuleEnabled(ModuleNames.ChocoboRacing, false);
+        }
+
         Resources.Localization.Init();
+        if (movedToRaceRewards)
+        {
+            if (Svc.ClientState.IsLoggedIn)
+            {
+                AnnounceRaceRewards();
+            }
+            else
+            {
+                Svc.ClientState.Login += AnnounceRaceRewards;
+            }
+        }
+
         TriadRunSession.ModuleEnabled = false;
         TriadCardFarmSession.DeactivateSession(clearProgress: true);
         TriadRunSession.ResetRunModeForPluginLoad();
@@ -106,6 +127,11 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
         if (!TriadRulesSelfCheck.Passes())
         {
             Svc.Log.Error("Triple Triad rules self-check failed");
+        }
+
+        if (!ChocoboBreeding.ChocoboBreedingPlan.SelfCheck())
+        {
+            Svc.Log.Error("Chocobo breeding self-check failed");
         }
 #endif
         P = this;
@@ -176,8 +202,11 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
             Svc.Commands.RemoveHandler(commandName);
             Svc.PluginInterface.UiBuilder.OpenMainUi -= EzConfigGui.Open;
             Resources.Localization.Dispose();
+            Svc.ClientState.Login -= AnnounceRaceRewards;
             Svc.Framework.Update -= RunBot;
+            ChocoboBreeding.BreedingRun.Stop();
             GoldSaucerGateRunner.Stop();
+            ChocoboBreeding.StableErrand.Stop();
             PrepareTriadSessionForPluginUnload();
             _triadCollectionHost?.Dispose();
             YesAlready.ResumeIfPausedBySaucy();
@@ -215,11 +244,19 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
         }
     }
 
-    private static System.Threading.Tasks.Task? travelCommandRoute;
+    private static void AnnounceRaceRewards()
+    {
+        Svc.ClientState.Login -= AnnounceRaceRewards;
+        Svc.Chat.Print(ChatStrings.ChocoboRacingNowRunsRacesWithRewards);
+    }
+
+    private static Task? travelCommandRoute;
 
     internal static void StopEverything()
     {
+        ChocoboBreeding.BreedingRun.Stop();
         GoldSaucerGateRunner.Stop();
+        ChocoboBreeding.StableErrand.Stop();
         RetainerBellTrip.Stop();
         JumboCactpot.JumboCactpotBrokerPath.CancelCashierTalk();
         if (travelCommandRoute is { IsCompleted: false })

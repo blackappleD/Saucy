@@ -1,6 +1,7 @@
 using Dalamud.Configuration;
 using ECommons.Configuration;
 using Newtonsoft.Json;
+using Saucy.ChocoboRacing;
 using Saucy.FinerMiner;
 using Saucy.JumboCactpot;
 using Saucy.OutOnALimb;
@@ -15,20 +16,21 @@ public class Configuration : IPluginConfiguration
     public const int ConfigVersionBackgroundCpuCores = 1;
     public const int ConfigVersionLanguageCode = 2;
     public const int ConfigVersionBellTrips = 3;
+    public const int ConfigVersionRaceRewards = 4;
 
     public const int GameRecommendedDeckIndex = -2;
     public ObservableCollection<string> EnabledModules = [];
 
-    public bool UseSimmedDeck { get; set; } = false;
+    public bool UseSimmedDeck { get; set; }
 
-    public bool AlwaysBuildOptimizedDeck { get; set; } = false;
+    public bool AlwaysBuildOptimizedDeck { get; set; }
 
     public bool SkipOptimizedDeckForBeatenOrCompletedNpcs { get; set; } = true;
 
     public bool PauseOptimizedDeckBuildWhileQuestionable { get; set; } = true;
 
-    public bool UseCachedOptimizedDeckIfAvailable { get; set; } = false;
-    public bool ShowOptimizerChatSpam { get; set; } = false;
+    public bool UseCachedOptimizedDeckIfAvailable { get; set; }
+    public bool ShowOptimizerChatSpam { get; set; }
 
     public Dictionary<int, long> TriadOptimizedDeckBuiltUtcTicksByNpcId { get; set; } = [];
 
@@ -54,11 +56,11 @@ public class Configuration : IPluginConfiguration
     [JsonIgnore]
     public DateTime SessionStartTime { get; set; } = DateTime.UtcNow;
 
-    public bool PlaySound { get; set; } = false;
+    public bool PlaySound { get; set; }
     public string SelectedSound { get; set; } = "Moogle";
-    public bool OnlyUnobtainedCards { get; set; } = false;
-    public bool AutoRegisterTriadCards { get; set; } = false;
-    public bool OpenAutomatically { get; set; } = false;
+    public bool OnlyUnobtainedCards { get; set; }
+    public bool AutoRegisterTriadCards { get; set; }
+    public bool OpenAutomatically { get; set; }
 
     public LimbConfig LimbConfig { get; set; } = new();
 
@@ -75,7 +77,7 @@ public class Configuration : IPluginConfiguration
     public string Language { get; set; } = string.Empty;
 
     // Only read to migrate configs saved before Language existed.
-    public Localization.UiLanguage? UiLanguage { get; set; }
+    public UiLanguage? UiLanguage { get; set; }
 
     public bool CollectionUiEnabled { get; set; } = true;
 
@@ -101,7 +103,7 @@ public class Configuration : IPluginConfiguration
 
     public JumboCactpotSettings JumboCactpot { get; set; } = new();
 
-    public ChocoboRacing.ChocoboRacingSettings ChocoboRacing { get; set; } = new();
+    public ChocoboRacingSettings ChocoboRacing { get; set; } = new();
 
     public Mahjong.MahjongSettings Mahjong { get; set; } = new();
 
@@ -109,6 +111,24 @@ public class Configuration : IPluginConfiguration
     public bool PauseForAutoRetainer { get; set; }
 
     public int Version { get; set; }
+
+    public bool MigrateToRaceRewards()
+    {
+        if (Version >= ConfigVersionRaceRewards)
+        {
+            return false;
+        }
+
+        var moved = ChocoboRacing.Roulette == ChocoboRaceRoulette.RandomNpc;
+        if (moved)
+        {
+            ChocoboRacing.Roulette = ChocoboRaceRoulette.Random;
+        }
+
+        Version = ConfigVersionRaceRewards;
+        Save();
+        return moved;
+    }
 
     public void MigrateToBellTrips()
     {
@@ -206,7 +226,9 @@ public enum BetweenGatesActivity
 {
     Idle,
     CuffACur,
-    OutOnALimb
+    OutOnALimb,
+    ChocoboRacing,
+    Mahjong
 }
 
 [Serializable]
