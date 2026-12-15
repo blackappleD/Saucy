@@ -93,37 +93,19 @@ public sealed class TriadGameAgentRandom : TriadGameAgent
 
 public class TriadGameAgentDerpyCarlo : TriadGameAgentGraphExplorer
 {
-    private const int BackgroundMaxWorkers = 2000;
     private const int RolloutBatchSize = 64;
 
-    protected TriadGameAgentRandom[] workerAgents = null!;
+    private bool isInitialized;
+
+    public ParallelOptions? RolloutOptions;
 
     public override void Initialize(TriadGameSolver? solver, int seed)
     {
         base.Initialize(solver, seed);
-        EnsureWorkers(seed);
-        for (var idx = 0; idx < workerAgents.Length; idx++)
-        {
-            workerAgents[idx].Initialize(solver, seed + idx);
-        }
+        isInitialized = true;
     }
 
-    protected void EnsureWorkers(int seed)
-    {
-        var workerCount = Math.Max(RolloutBatchSize, BackgroundMaxWorkers);
-        if (workerAgents != null && workerAgents.Length == workerCount)
-        {
-            return;
-        }
-
-        workerAgents = new TriadGameAgentRandom[workerCount];
-        for (var idx = 0; idx < workerCount; idx++)
-        {
-            workerAgents[idx] = new(null, seed + idx);
-        }
-    }
-
-    public override bool IsInitialized() => workerAgents != null;
+    public override bool IsInitialized() => isInitialized;
 
     protected override SolverResult SearchActionSpace(TriadGameSolver solver, TriadGameSimulationState gameState, int searchLevel, out int bestCardIdx, out int bestBoardPos, out SolverResult bestActionResult)
     {
@@ -148,7 +130,7 @@ public class TriadGameAgentDerpyCarlo : TriadGameAgentGraphExplorer
         var numWinningWorkers = 0;
         var numDrawingWorkers = 0;
         var completedWorkers = 0;
-        var parallelOptions = SaucyParallelism.RolloutParallelOptions;
+        var parallelOptions = RolloutOptions ?? SaucyParallelism.RolloutParallelOptions;
         using var threadSolvers = new ThreadLocal<TriadGameSolver>(solver.CreateWorkerCopy);
         using var threadAgents = new ThreadLocal<TriadGameAgentRandom>(() =>
             new(null, sessionSeed + Environment.CurrentManagedThreadId));
@@ -186,25 +168,17 @@ public class TriadGameAgentCarloTheExplorer : TriadGameAgentDerpyCarlo
     public const long MaxStatesToExplore = 10 * 1000;
 
     private int minPlacedToExplore = 10;
-    private int minPlacedToExploreWithForced = 10;
 
     public override void Initialize(TriadGameSolver? solver, int seed)
     {
         base.Initialize(solver, seed);
 
-        long numStatesForced = 1;
         long numStates = 1;
 
         const int maxToPlace = TriadGameSimulationState.boardSizeSq;
         for (var numToPlace = 1; numToPlace <= maxToPlace; numToPlace++)
         {
             var numPlaced = maxToPlace - numToPlace;
-
-            numStatesForced *= numToPlace;
-            if (numStatesForced <= MaxStatesToExplore)
-            {
-                minPlacedToExploreWithForced = numPlaced;
-            }
 
             numStates *= numToPlace * ((numToPlace + 2) / 2) * ((numToPlace + 1) / 2);
             if (numStates <= MaxStatesToExplore)
@@ -214,12 +188,8 @@ public class TriadGameAgentCarloTheExplorer : TriadGameAgentDerpyCarlo
         }
     }
 
-    protected override bool CanRunRandomExploration(TriadGameSolver solver, TriadGameSimulationState gameState, int searchLevel)
-    {
-        var numPlacedThr = (gameState.forcedCardIdx < 0) ? minPlacedToExplore : minPlacedToExploreWithForced;
-
-        return (searchLevel > 0) && (gameState.numCardsPlaced < numPlacedThr);
-    }
+    protected override bool CanRunRandomExploration(TriadGameSolver solver, TriadGameSimulationState gameState, int searchLevel) =>
+        (searchLevel > 0) && (gameState.numCardsPlaced < minPlacedToExplore);
 }
 
 public abstract class TriadGameAgentGraphExplorer : TriadGameAgent

@@ -18,13 +18,17 @@ internal static class TriadSettingsUi
 
     public static void SetEnabled(bool enabled)
     {
-        if (enabled && !TriadNpcProximity.IsRelevantTriadNpcNearby())
+        if (enabled && !TriadBattleHall.IsMatchedTerritory(Svc.ClientState.TerritoryType) &&
+            !TriadUiState.IsAutomationFlowActive() && !TriadNpcProximity.IsRelevantTriadNpcNearby())
         {
-            var npcName = TriadNpcProximity.ResolveTriadNpcForProximityCheck()?.Name;
-            DuoLog.Warning(string.IsNullOrEmpty(npcName)
-                ? TriadStrings.NoTripleTriadNPCNearbyMoveCloserToTheNPCYouWantToPlay
-                : Loc.Format(TriadStrings.NoTripleTriadNPCNearbyXMoveCloserToTheNPCYouWantToPlay, npcName));
+            DuoLog.Warning(TriadNpcProximity.DescribeNoNpcNearby());
             return;
+        }
+
+        if (!enabled)
+        {
+            TriadCardTour.Stop();
+            TriadBattlehallCup.Stop();
         }
 
         TriadRunSession.ModuleEnabled = enabled;
@@ -46,6 +50,9 @@ internal static class TriadSettingsUi
         DraftMatchCount = Math.Max(1, C.TriadMatchCount);
 
         SaucyTheme.DrawCard(TriadStrings.RunMode, null, DrawRunModeBody);
+        SaucyTheme.DrawCard(GamesStrings.CardTour, null, DrawCardTourBody);
+        SaucyTheme.DrawCard(GamesStrings.OpenTournament, null, DrawTournamentBody);
+        SaucyTheme.DrawCard(GamesStrings.BattlehallCup, null, DrawBattlehallCupBody);
         SaucyTheme.DrawCard(GamesStrings.Options, null, DrawOptionsBody);
         SaucyTheme.DrawCard(TriadStrings.Notifications, null, DrawNotificationsBody);
         SaucyTheme.DrawCard(TriadStrings.Dependencies, TriadStrings.OptionalIntegrations, DrawDependencies);
@@ -55,6 +62,112 @@ internal static class TriadSettingsUi
     {
         SaucyTheme.DrawCard(TriadStrings.Deck, null, DrawDeckBody);
         SaucyTheme.DrawCard(CoreStrings.Cache, null, TriadCacheSettingsUi.Draw);
+    }
+
+    private static void DrawTournamentBody()
+    {
+        ImGui.TextWrapped(GamesStrings.TournamentsNonstopHelp);
+        var isRunning = GoldSaucerGateRunner.PlaysTournamentsOnly;
+        ImGui.TextDisabled(isRunning ? GoldSaucerGateRunner.Status : TriadOpenTournament.SignUpStatus);
+        if (!ImGui.Button(isRunning ? GamesStrings.Stop : GamesStrings.PlayTournaments))
+        {
+            return;
+        }
+
+        if (isRunning)
+        {
+            GoldSaucerGateRunner.Stop();
+        }
+        else
+        {
+            GoldSaucerGateRunner.Start(onlyTournaments: true);
+        }
+    }
+
+    private static void DrawCardTourBody()
+    {
+        ImGui.TextWrapped(GamesStrings.CardTourHelp);
+        var isRunning = TriadCardTour.IsRunning;
+        if (isRunning)
+        {
+            ImGui.TextDisabled(TriadCardTour.Status);
+            ImGui.TextDisabled(TriadCardTour.Progress);
+        }
+
+        ImGui.Text(GamesStrings.MatchesPerNPCWithoutANewCard);
+        ImGui.SameLine();
+        ImGui.SetNextItemWidth(GoldSaucerRunSettingsUi.CompactCountInputWidth * ImGuiHelpers.GlobalScale);
+        var limit = C.TriadCardTourMatchLimit;
+        if (ImGui.InputInt("###CardTourMatchLimit", ref limit))
+        {
+            C.TriadCardTourMatchLimit = Math.Clamp(limit, TriadCardTour.MinMatchLimit, TriadCardTour.MaxMatchLimit);
+            C.Save();
+        }
+
+        if (!ImGui.Button($"{(isRunning ? GamesStrings.Stop : GamesStrings.StartTheTour)}###CardTour"))
+        {
+            return;
+        }
+
+        if (isRunning)
+        {
+            TriadCardTour.Stop();
+        }
+        else
+        {
+            TriadCardTour.Start();
+        }
+    }
+
+    private static void DrawBattlehallCupBody()
+    {
+        ImGui.TextWrapped(GamesStrings.BattlehallCupHelp);
+        var isRunning = TriadBattlehallCup.IsRunning;
+        if (isRunning)
+        {
+            ImGui.TextDisabled(TriadBattlehallCup.Status);
+            ImGui.TextDisabled(TriadBattlehallCup.Progress);
+        }
+
+        var playNpcs = C.TriadCupPlayNpcs;
+        if (ImGui.Checkbox($"{GamesStrings.PlayNPCsWhileWaiting}###CupPlayNpcs", ref playNpcs))
+        {
+            C.TriadCupPlayNpcs = playNpcs;
+            C.Save();
+        }
+
+        ImGui.SameLine();
+        ImGuiComponents.HelpMarker(GamesStrings.PlayNPCsWhileWaitingHelp);
+
+        if (ImGui.Button($"{(isRunning ? GamesStrings.Stop : GamesStrings.PlayTheCup)}###BattlehallCup"))
+        {
+            if (isRunning)
+            {
+                TriadBattlehallCup.Stop();
+            }
+            else
+            {
+                TriadBattlehallCup.Start();
+            }
+        }
+
+        if (isRunning)
+        {
+            return;
+        }
+
+        ImGui.SameLine();
+        if (ImGui.Button($"{(TriadCupPrize.IsRunning ? GamesStrings.Stop : GamesStrings.CollectThePrize)}###CupPrize"))
+        {
+            if (TriadCupPrize.IsRunning)
+            {
+                TriadCupPrize.Stop();
+            }
+            else
+            {
+                TriadCupPrize.Start();
+            }
+        }
     }
 
     private static void DrawOptionsBody()
@@ -383,10 +496,17 @@ internal static class TriadSettingsUi
 
             DraftMatchCount = Math.Max(1, count);
 
+            var winsOnly = C.TriadWinsOnly;
+            if (ImGui.Checkbox($"{GamesStrings.CountWinsOnly}###TriadWinsOnly", ref winsOnly))
+            {
+                C.TriadWinsOnly = winsOnly;
+                C.Save();
+            }
+
             var remaining = TriadRunSession.ModuleEnabled
                 ? Math.Max(0, TriadRunSession.NumberOfTimes)
                 : Math.Max(1, C.TriadMatchCount);
-            ImGui.TextDisabled(Loc.Format(TriadStrings.MatchesLeftThisSessionX, remaining));
+            ImGui.TextDisabled(Loc.Format(C.TriadWinsOnly ? GamesStrings.WinsLeftThisSessionX : TriadStrings.MatchesLeftThisSessionX, remaining));
         }
 
         if (ImGui.RadioButton(TriadStrings.StopAfterFirstCardDrop, TriadRunSession.PlayUntilCardDrops))
@@ -581,21 +701,9 @@ internal static class TriadSettingsUi
         SaucyTheme.TextWarning(Loc.Format(TriadStrings.BuildingDeckForX, job.NpcName));
 
         var openingLabel = job.FormatBestWinChance();
-        // The pending sentinel is not a win chance.
-        var hasOpeningLabel = !string.IsNullOrEmpty(openingLabel) &&
-                              openingLabel != TriadDeckOptimizerJobSnapshot.PendingWinChance;
-        if (hasOpeningLabel)
+        if (!string.IsNullOrEmpty(openingLabel))
         {
             ImGui.Text(Loc.Format(TriadStrings.OpeningWinChanceX, openingLabel));
-            if (job.OpeningEvalInFlight)
-            {
-                ImGui.SameLine();
-                ImGui.TextDisabled(TriadStrings.Updating);
-            }
-        }
-        else if (job.OpeningEvalInFlight)
-        {
-            ImGui.TextDisabled(TriadStrings.OpeningWinChanceCalculating);
         }
 
         var progress = Math.Clamp(job.ProgressPercent, 0, 100) / 100f;

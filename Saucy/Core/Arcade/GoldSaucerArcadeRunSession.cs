@@ -107,14 +107,16 @@ internal static class GoldSaucerArcadeRunSession
             var _ => throw new ArgumentOutOfRangeException(nameof(machine))
         };
 
-    public static bool PlayXTimes(GoldSaucerArcadeMachine machine) => GetSettings(machine).PlayXTimes;
+    public static bool PlayXTimes(GoldSaucerArcadeMachine machine) =>
+        GetSettings(machine).PlayXTimes && !GoldSaucerGateRunner.Owns(GoldSaucerArcadeMachineHelper.GetModuleName(machine));
 
-    public static bool HasStopCondition(GoldSaucerArcadeMachine machine) =>
-        PlayXTimes(machine) || GetSettings(machine).MgpStop.Enabled;
+    public static bool IsGoalReached(GoldSaucerArcadeMachine machine) =>
+        GetSettings(machine).MgpStop.IsReached() || (PlayXTimes(machine) && GetRemaining(machine) <= 0);
 
     public static void BeginSession(GoldSaucerArcadeMachine machine)
     {
         GoldSaucerArcadeFakeBreak.ResetPlayWindow(machine);
+        ClearStopForDutyFinder(machine);
         SyncSessionCount(machine);
     }
 
@@ -129,11 +131,8 @@ internal static class GoldSaucerArcadeRunSession
         SetRemaining(machine, Math.Max(1, GetSettings(machine).MatchCount));
     }
 
-    public static void ArmStopForDutyFinder(GoldSaucerArcadeMachine machine)
-    {
-        SetRemaining(machine, 0);
+    public static void ArmStopForDutyFinder(GoldSaucerArcadeMachine machine) =>
         SetStopForDutyFinder(machine, true);
-    }
 
     public static void ClearStopForDutyFinder(GoldSaucerArcadeMachine machine) =>
         SetStopForDutyFinder(machine, false);

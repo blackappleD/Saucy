@@ -1,9 +1,11 @@
 using Dalamud.Memory;
+using ECommons.GameHelpers;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 namespace Saucy.TripleTriad.UI;
 
 public class UIReaderTriadGame : IUIReader
@@ -11,24 +13,18 @@ public class UIReaderTriadGame : IUIReader
     public enum Status
     {
         NoErrors,
-        AddonNotFound,
-        AddonNotVisible,
-        FailedToReadMove,
-        FailedToReadRules,
-        FailedToReadRedPlayer,
-        FailedToReadCards
+        AddonNotFound
     }
 
     public UIStateTriadGame? currentState;
     public Status status = Status.AddonNotFound;
-    public bool HasErrors => status >= Status.FailedToReadMove;
-    public bool IsVisible => status is not Status.AddonNotFound and not Status.AddonNotVisible;
+    public bool IsVisible => status is not Status.AddonNotFound;
 
     public string GetAddonName() => "TripleTriad";
 
     public void OnAddonLost()
     {
-        SetStatus(Status.AddonNotFound);
+        status = Status.AddonNotFound;
         SetCurrentState(null);
     }
 
@@ -79,10 +75,13 @@ public class UIReaderTriadGame : IUIReader
             isPlayerTurn = TriadTurnState.ReadIsPlayerTurn(&addon->AtkUnitBase), move = (byte)addon->TurnState, animationPending = TriadTurnState.IsAnimationPending(addon)
         };
 
+        var blueName = ReadText(&addon->AtkUnitBase, BlueNameAtkValueIndex);
         var redName = ReadText(&addon->AtkUnitBase, RedNameAtkValueIndex);
-        newState.redPlayerDesc = string.IsNullOrEmpty(redName) ? [] : [redName];
+        // Whoever accepts a player's challenge sits red; without the swap the solver plays the opponent's hand.
+        var playsRed = redName == Player.Name && blueName != Player.Name;
+        var opponentName = playsRed ? blueName : redName;
+        newState.redPlayerDesc = string.IsNullOrEmpty(opponentName) ? [] : [opponentName];
         newState.rules = ReadRules(&addon->AtkUnitBase);
-        LogSeats(&addon->AtkUnitBase);
 
         for (var idx = 0; idx < 5; idx++)
         {
@@ -96,17 +95,27 @@ public class UIReaderTriadGame : IUIReader
         }
 
         ReadCardIds(newState);
+#if DEBUG
+        LogSeats(&addon->AtkUnitBase, newState);
+#endif
+        if (playsRed)
+        {
+            newState.SwapSides();
+        }
+
         newState.forcedSlot = TriadTurnState.ReadForcedSlot(&addon->AtkUnitBase);
         return newState;
     }
 
+    private const int BlueNameAtkValueIndex = 1;
     private const int RedNameAtkValueIndex = 4;
+#if DEBUG
     private const int AgentBlueSeatOffset = 64;
     private const int AgentRedSeatOffset = 96;
     private static string lastSeatsLog = string.Empty;
 
     // shortcut: log-only look at how the game marks NPC vs player seats (title style, seat data), until tournament and challenge matches show it.
-    private static unsafe void LogSeats(AtkUnitBase* unit)
+    private static unsafe void LogSeats(AtkUnitBase* unit, UIStateTriadGame state)
     {
         var agent = (byte*)AgentModule.Instance()->GetAgentByInternalId(AgentId.TripleTriad);
         if (agent == null || unit->AtkValuesCount < 13)
@@ -120,7 +129,9 @@ public class UIReaderTriadGame : IUIReader
 
         var line = $"blue[style={unit->AtkValues[0].Int} {ReadText(unit, 1)} | {Seat(agent + AgentBlueSeatOffset)}] " +
                    $"red[style={unit->AtkValues[3].Int} {ReadText(unit, 4)} | {Seat(agent + AgentRedSeatOffset)}] " +
-                   $"director={unit->AtkValues[12].Byte != 0} eventNpc={TriadTargetNpc.FromActiveMatch()?.Name ?? "none"}";
+                   $"director={unit->AtkValues[12].Byte != 0} eventNpc={TriadTargetNpc.FromActiveMatch()?.Name ?? "none"} " +
+                   $"blueHand=[{string.Join(",", state.blueDeck.Select(card => card.cardId))}] redHand=[{string.Join(",", state.redDeck.Select(card => card.cardId))}] " +
+                   $"boardOwners=[{string.Join(",", state.board.Select(card => card.owner))}] forced={state.forcedSlot}";
         if (line == lastSeatsLog)
         {
             return;
@@ -129,6 +140,7 @@ public class UIReaderTriadGame : IUIReader
         lastSeatsLog = line;
         PluginLog.Debug($"[TriadSeats] {line}");
     }
+#endif
 
     private const int FirstRuleAtkValueIndex = 6;
 
@@ -195,18 +207,6 @@ public class UIReaderTriadGame : IUIReader
     }
 
     public event Action<UIStateTriadGame?>? OnUIStateChanged;
-
-    private void SetStatus(Status newStatus)
-    {
-        if (status != newStatus)
-        {
-            status = newStatus;
-            if (HasErrors)
-            {
-                Svc.Log.Error("ui reader error: " + newStatus);
-            }
-        }
-    }
 
     private void SetCurrentState(UIStateTriadGame? newState)
     {

@@ -53,9 +53,6 @@
   <data name="ChocoboRacingFinishedXRacesTurningItOff" xml:space="preserve">
     <value>[Saucy] 초코보 레이스를 {0}회 마쳤습니다. 끕니다.</value>
   </data>
-  <data name="ChocoboRacingNeedsTheseKeybindsWithoutAModifierKeyX" xml:space="preserve">
-    <value>[Saucy] 초코보 레이스에는 보조 키 없이 다음 키 설정이 필요합니다: {0}.</value>
-  </data>
   <data name="ChocoboRacingNowRunsRacesWithRewards" xml:space="preserve">
     <value>[Saucy] 초코보 레이스가 이제 보상이 있는 레이스를 진행합니다. 이전 코스에서는 경험치와 MGP를 받을 수 없었습니다. 초코보 레이스 페이지에서 되돌릴 수 있습니다.</value>
   </data>
@@ -104,9 +101,6 @@
   <data name="GATERunnerStoppedFinishingTheCurrentRoundFirst" xml:space="preserve">
     <value>[Saucy] GATE 자동 진행을 중지했습니다. 현재 라운드가 끝난 후 종료합니다.</value>
   </data>
-  <data name="GATERunnerTimedOutDuringAGameStopping" xml:space="preserve">
-    <value>[Saucy] 게임 중 GATE 자동 진행 시간이 초과되어 중지합니다.</value>
-  </data>
   <data name="InstallOrUpdateMappingTheRealmToTravelToNPCsFromSaucy" xml:space="preserve">
     <value>[Saucy] Saucy에서 NPC에게 이동하려면 MappingTheRealm을 설치하거나 업데이트하세요.</value>
   </data>
@@ -130,9 +124,6 @@
   </data>
   <data name="SelectingFirstDeck" xml:space="preserve">
     <value>[Saucy] 첫 번째 덱을 선택하는 중...</value>
-  </data>
-  <data name="StartTheGATERunnerInTheGoldSaucerWithMappingTheRealmInstalle" xml:space="preserve">
-    <value>[Saucy] MappingTheRealm을 설치한 뒤 골드 소서에서 GATE 자동 진행을 시작하세요.</value>
   </data>
   <data name="StoppedAllNavigationAndAutomation" xml:space="preserve">
     <value>[Saucy] 모든 경로 탐색과 자동화를 중지했습니다.</value>
@@ -245,5 +236,80 @@ Saucy가 경로를 찾을 수 없습니다. 임무 찾기로 입장하세요.</v
   </data>
   <data name="AutomaticBreedingStoppedFormMissing" xml:space="preserve">
     <value>[Saucy] 자동 육성을 중지했습니다. 소지품에 은퇴했거나 새끼인 초코보의 등록증이 없습니다. 스스로 처음부터 다시 시작하지 않습니다.</value>
+  </data>
+  <data name="OpenTournamentSignUpIsOpenGoingThereAfterTheCurrentRound" xml:space="preserve">
+    <value>[Saucy] 오픈 토너먼트 접수가 시작되었습니다. 현재 라운드를 마치고 이동합니다.</value>
+  </data>
+  <data name="CouldNotPlayTheOpenTournamentTryingTheNextOne" xml:space="preserve">
+    <value>[Saucy] 이번 오픈 토너먼트에 참가하지 못했습니다. 다음 토너먼트에 다시 시도합니다.</value>
+  </data>
+  <data name="OpenTournamentFinishedInPlaceXWithXPoints" xml:space="preserve">
+    <value>[Saucy] 오픈 토너먼트 종료: {0}위, {1}점.</value>
+  </data>
+  <data name="TheGATERunnerNeedsMappingTheRealm" xml:space="preserve">
+    <value>[Saucy] GATE 자동 순회에는 MappingTheRealm이 필요합니다.</value>
+  </data>
+  <data name="XDoesNotWorkRightNowTryingItAgainInYMinutes" xml:space="preserve">
+    <value>[Saucy] 지금은 {0}을(를) 할 수 없습니다. 다른 게임을 하고 {1}분 뒤에 다시 시도합니다.</value>
+  </data>
+  <data name="XIsSkippedWhileAutomaticBreedingRuns" xml:space="preserve">
+    <value>[Saucy] 자동 번식 중에는 {0}을(를) 건너뜁니다.</value>
+  </data>
+  <data name="PlayingOpenTournamentsUntilYouStop" xml:space="preserve">
+    <value>[Saucy] 중지할 때까지 오픈 토너먼트에 참가합니다.</value>
+  </data>
+  <data name="StoppedPlayingOpenTournaments" xml:space="preserve">
+    <value>[Saucy] 오픈 토너먼트 참가를 중지했습니다.</value>
+  </data>
+  <data name="PlayingTheBattlehallCup" xml:space="preserve">
+    <value>[Saucy] 남은 경기를 모두 치를 때까지 대전실 대회에 참가합니다.</value>
+  </data>
+  <data name="BattlehallCupStoppedXPlayedXWonXPoints" xml:space="preserve">
+    <value>[Saucy] 대전실 대회 종료: {0}경기 {1}승, 이번에 {2}점.</value>
+  </data>
+  <data name="YouAreStillOnTheMatchingList" xml:space="preserve">
+    <value>[Saucy] 아직 매칭 목록에 등록되어 있습니다. 다음 경기는 직접 수락하거나 대전실에서 나가세요.</value>
+  </data>
+  <data name="TheBattlehallCupOnlyWorksOnYourHomeWorld" xml:space="preserve">
+    <value>[Saucy] 대전실 대회는 홈 서버에서만 참가할 수 있습니다.</value>
+  </data>
+  <data name="ThereIsNoBattlehallCupRightNow" xml:space="preserve">
+    <value>[Saucy] 지금은 진행 중인 대전실 대회가 없습니다.</value>
+  </data>
+  <data name="CouldNotGetAnyFurtherInTheBattlehall" xml:space="preserve">
+    <value>[Saucy] 대전실 대회를 더 진행할 수 없어 중지합니다.</value>
+  </data>
+  <data name="CardTourStartedXNPCsXNotUnlocked" xml:space="preserve">
+    <value>[Saucy] 카드 수집 투어를 시작했습니다. 없는 카드를 가진 NPC: {0}. 아직 대전할 수 없는 NPC: {1}.</value>
+  </data>
+  <data name="CardTourOverXNewCardsXMatches" xml:space="preserve">
+    <value>[Saucy] 카드 수집 투어 종료. 새 카드: {0}, 경기: {1}.</value>
+  </data>
+  <data name="CardTourLeavesXForNowAfterXMatches" xml:space="preserve">
+    <value>[Saucy] 카드 수집 투어: {0}은(는) 일단 넘어갑니다 (치른 경기: {1}).</value>
+  </data>
+  <data name="CardTourSkipsTheBattlehallForNow" xml:space="preserve">
+    <value>[Saucy] 카드 수집 투어: 대전실에 들어갈 수 없어 그곳의 NPC는 일단 넘어갑니다.</value>
+  </data>
+  <data name="CardTourCannotPlayTheRemainingNPCs" xml:space="preserve">
+    <value>[Saucy] 카드 수집 투어: 남은 카드를 가진 NPC와 지금은 대전할 수 없습니다.</value>
+  </data>
+  <data name="CardTourOutOfMGP" xml:space="preserve">
+    <value>[Saucy] 카드 수집 투어: 다음 경기에 필요한 MGP가 부족합니다.</value>
+  </data>
+  <data name="YouAlreadyHaveEveryCardFromNPCs" xml:space="preserve">
+    <value>[Saucy] NPC에게서 얻을 수 있는 카드를 모두 모았습니다.</value>
+  </data>
+  <data name="CouldNotReachTheTournamentRecordkeeper" xml:space="preserve">
+    <value>[Saucy] 대회 접수원과 대화할 수 없었습니다.</value>
+  </data>
+  <data name="CollectedTheBattlehallCupPrize" xml:space="preserve">
+    <value>[Saucy] 대전실 대회 상품을 받았습니다.</value>
+  </data>
+  <data name="NoBattlehallCupPrizeToCollect" xml:space="preserve">
+    <value>[Saucy] 지금 받을 수 있는 대전실 대회 상품이 없습니다.</value>
+  </data>
+  <data name="NoMoreNPCMatchesWhileWaiting" xml:space="preserve">
+    <value>[Saucy] 대회 경기가 NPC 경기를 기다려 주지 않았습니다. 이번 실행에서는 더 이상 NPC와 대전하지 않습니다.</value>
   </data>
 </root>

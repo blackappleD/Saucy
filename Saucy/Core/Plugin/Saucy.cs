@@ -93,6 +93,7 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
         C.MigrateToLanguageCode();
         C.MigrateToBellTrips();
         var movedToRaceRewards = C.MigrateToRaceRewards();
+        C.MigrateToBetweenGatesList();
         C.SetModuleEnabled(ModuleNames.Mahjong, false);
         if (C.ChocoboRacing.StartedByBreedingRun || C.ChocoboRacing.StartedByGateRunner)
         {
@@ -137,13 +138,13 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
         P = this;
         ArcadeMachineSession.WireCompleteShutdown(
             GoldSaucerArcadeMachine.Cuff,
-            () => P.DisableArcadeModule(ModuleNames.CuffACur));
+            static isFinished => P.DisableArcadeModule(GoldSaucerArcadeMachine.Cuff, isFinished));
         ArcadeMachineSession.WireCompleteShutdown(
             GoldSaucerArcadeMachine.Limb,
-            () => P.DisableArcadeModule(ModuleNames.OutOnALimb));
+            static isFinished => P.DisableArcadeModule(GoldSaucerArcadeMachine.Limb, isFinished));
         ArcadeMachineSession.WireCompleteShutdown(
             GoldSaucerArcadeMachine.Miner,
-            () => P.DisableArcadeModule(ModuleNames.FinerMiner));
+            static isFinished => P.DisableArcadeModule(GoldSaucerArcadeMachine.Miner, isFinished));
 
         EzConfigGui.Init(_pluginUi);
         Svc.PluginInterface.UiBuilder.OpenMainUi += EzConfigGui.Open;
@@ -189,6 +190,9 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
 
         SubscriptionManager.Subscribe();
         Svc.Framework.Update += RunBot;
+#if DEBUG
+        TriadTournamentLogger.Enable();
+#endif
         _initialized = true;
     }
 
@@ -206,6 +210,9 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
             Svc.Framework.Update -= RunBot;
             ChocoboBreeding.BreedingRun.Stop();
             GoldSaucerGateRunner.Stop();
+            TriadBattlehallCup.Stop();
+            TriadCardTour.Stop();
+            TriadCupPrize.Stop();
             ChocoboBreeding.StableErrand.Stop();
             PrepareTriadSessionForPluginUnload();
             _triadCollectionHost?.Dispose();
@@ -217,6 +224,9 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
             ModuleManager.Dispose();
             Verminion.VerminionCommandLogger.Disable();
             GateDirectorLogger.Disable();
+#if DEBUG
+            TriadTournamentLogger.Disable();
+#endif
         }
 
         if (_ecommonsReady)
@@ -256,6 +266,9 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
     {
         ChocoboBreeding.BreedingRun.Stop();
         GoldSaucerGateRunner.Stop();
+        TriadBattlehallCup.Stop();
+        TriadCardTour.Stop();
+        TriadCupPrize.Stop();
         ChocoboBreeding.StableErrand.Stop();
         RetainerBellTrip.Stop();
         JumboCactpot.JumboCactpotBrokerPath.CancelCashierTalk();

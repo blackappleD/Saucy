@@ -206,4 +206,10 @@
   <data name="DomanMahjong" xml:space="preserve">
     <value>Doman Mahjong</value>
   </data>
+  <data name="CACTPOT" xml:space="preserve">
+    <value>CACTPOT</value>
+  </data>
+  <data name="ChocoboBreeding" xml:space="preserve">
+    <value>Chocobo Breeding</value>
+  </data>
 </root>

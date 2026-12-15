@@ -46,6 +46,7 @@ public partial class TriadSession
     public int moveBoardIdx;
     public int moveCardIdx;
     private DateTime? _moveReadyUtc;
+    private TimeSpan _thinkingPause;
     private int _navigationOptimizerRetryCount;
     private string _navigationOptimizerRetrySessionKey = string.Empty;
 
@@ -59,7 +60,6 @@ public partial class TriadSession
     private bool _pauseOptimizerForActiveTriad;
     private bool _pauseOptimizerForNavmesh;
     private bool _pauseOptimizerForQuestionable;
-    private bool _pauseOptimizerForSolver;
 
     public int preGameBestId = -1;
     public Dictionary<int, DeckData> preGameDecks = [];
@@ -82,10 +82,14 @@ public partial class TriadSession
     public int OptimizedDeckSlotId => HasOptimizedDeckApplied ? _optimizerTargetDeckId : -1;
     public bool HasErrors => status != Status.NoErrors;
 
-    public string GetExpectedSaucyDeckName() =>
-        preGameNpc != null ? $"{preGameNpc.Name} (Saucy)" : string.Empty;
+    private static string GetSaucyDeckName(TriadNpc npc) => $"{npc.Name} (Saucy)";
 
-    public string? GetProfileDeckName(int deckId)
+    public string GetExpectedSaucyDeckName() =>
+        preGameNpc != null ? GetSaucyDeckName(preGameNpc) : string.Empty;
+
+    public string? GetProfileDeckName(int deckId) => GetProfileDeck(deckId)?.name;
+
+    private TriadProfileDeckReader.PlayerDeck? GetProfileDeck(int deckId)
     {
         if (profileGS == null || profileGS.HasErrors)
         {
@@ -98,10 +102,13 @@ public partial class TriadSession
             return null;
         }
 
-        return profileDecks[deckId]?.name;
+        return profileDecks[deckId];
     }
 
     public bool ShouldBuildOptimizedDeck() =>
+        ShouldBuildOptimizedNpcDeck || (C.UseSimmedDeck && TriadGenericOpponent.HasUnknownDeck(preGameNpc));
+
+    private static bool ShouldBuildOptimizedNpcDeck =>
         C.UseSimmedDeck &&
         (C.AlwaysBuildOptimizedDeck || TriadRunSession.NavigationRequiresOptimizedDeckBuild);
 
@@ -274,11 +281,7 @@ public partial class TriadSession
 
         if (OptimizerInProgress && TriadDeckOptimizerJobs.TryGetActive(out var job))
         {
-            var best = job.FormatBestWinChance();
-            var progress = string.IsNullOrEmpty(best) || best == TriadDeckOptimizerJobSnapshot.PendingWinChance
-                ? Loc.Format(OptimizerStrings.BuildingDeckX, job.ProgressPercent)
-                : Loc.Format(OptimizerStrings.BuildingDeckXX, job.ProgressPercent, best);
-
+            var progress = job.FormatBuildProgress();
             if (rebuildingForNewCards)
             {
                 return Loc.Format(TriadStrings.XRebuildingAfterNewCards, progress);
@@ -333,11 +336,18 @@ public partial class TriadSession
         return null;
     }
 
-    public bool IsMoveReadyForPlacement() =>
-        !hasMove ||
-        (TriadRunSession.ModuleEnabled && !IsTriadBuddyLoaded()) ||
-        TriadCardFarmSession.IsModeActive() ||
-        (_moveReadyUtc.HasValue && DateTime.UtcNow - _moveReadyUtc.Value >= MoveHighlightGracePeriod);
+    public bool IsMoveReadyForPlacement(bool isAgainstPlayer)
+    {
+        if (isAgainstPlayer && DateTime.UtcNow - _moveReadyUtc < _thinkingPause)
+        {
+            return false;
+        }
+
+        return !hasMove ||
+               (TriadRunSession.ModuleEnabled && !IsTriadBuddyLoaded()) ||
+               TriadCardFarmSession.IsModeActive() ||
+               (_moveReadyUtc.HasValue && DateTime.UtcNow - _moveReadyUtc.Value >= MoveHighlightGracePeriod);
+    }
 
     private static bool IsTriadBuddyLoaded() =>
         Svc.PluginInterface.InstalledPlugins.Any(p => p.InternalName == "TriadBuddy" && p.IsLoaded);

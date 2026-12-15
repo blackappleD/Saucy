@@ -1,7 +1,10 @@
+using Dalamud.Game.DutyState;
 using ECommons;
+using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Emj;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
+using Saucy.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,7 +24,7 @@ internal static unsafe class MahjongAutoPlay
     private const int DiscardSlot = 7;
     private const int PickOption = 11;
     private const int PickTile = 12;
-    private const int NextRound = 14;
+    private const uint NextButtonNodeId = 97;
     private const uint RiichiOption = 3;
     private const int NoRiichi = -1;
     private const int DrawnTileSlot = -2;
@@ -30,10 +33,18 @@ internal static unsafe class MahjongAutoPlay
     private const uint TsumoOption = 1;
     private const uint RonOption = 2;
     private const long ThinkMs = 700;
+    private const long EndMatchRetryMs = 3000;
+    private const long LeaveDelayMs = 3000;
+    private const ushort FullMatchWithoutKuitan = 650;
+    private const ushort QuickMatchWithoutKuitan = 769;
+    private const long ResultPageTimeoutMs = 15000;
     private const uint RedFlag = 0x100;
 
     private static uint lastState;
     private static long actAt;
+    private static long resultPageLateAt;
+    private static long leaveAllowedAt;
+    private static bool saidWaiting;
     private static int riichiSlot = NoRiichi;
     private static int chiChoice;
 
@@ -53,10 +64,21 @@ internal static unsafe class MahjongAutoPlay
             Svc.Log.Information($"[Mahjong] Auto-play {(value ? "on" : "off")}");
             if (value)
             {
+                lastState = 0;
+                actAt = 0;
+                riichiSlot = NoRiichi;
+                chiChoice = 0;
+                matchReported = false;
+                Array.Clear(riichiMarks);
+                ForgetDuty(0);
+                Svc.DutyState.DutyCompleted += OnDutyCompleted;
+                Svc.ClientState.TerritoryChanged += ForgetDuty;
                 Svc.Framework.Update += OnUpdate;
             }
             else
             {
+                Svc.DutyState.DutyCompleted -= OnDutyCompleted;
+                Svc.ClientState.TerritoryChanged -= ForgetDuty;
                 Svc.Framework.Update -= OnUpdate;
             }
         }
@@ -66,10 +88,42 @@ internal static unsafe class MahjongAutoPlay
 
     private static bool matchReported;
 
+    private static void OnDutyCompleted(IDutyStateEventArgs _)
+    {
+        leaveAllowedAt = Environment.TickCount64 + LeaveDelayMs;
+        if (Svc.ClientState.TerritoryType == MahjongSources.DutyTerritory)
+        {
+            Svc.Log.Information("[Mahjong] The game marked the duty as complete");
+        }
+    }
+
+    private static void ForgetDuty(uint _)
+    {
+        leaveAllowedAt = long.MaxValue;
+        saidWaiting = false;
+    }
+
+    // Closing the result windows leaves the duty, and before the game marks it complete that is a 30 minute penalty.
+    private static bool CanCloseResults()
+    {
+        if (Svc.ClientState.TerritoryType != MahjongSources.DutyTerritory || Environment.TickCount64 >= leaveAllowedAt)
+        {
+            return true;
+        }
+
+        if (!saidWaiting)
+        {
+            saidWaiting = true;
+            Decide("match result: waiting until the game marks the duty as complete");
+        }
+
+        return false;
+    }
+
     private static void OnUpdate(IFramework _)
     {
         if (GenericHelpers.TryGetAddonByName<AtkUnitBase>("EmjRankResult", out var rank) && GenericHelpers.IsAddonReady(rank) &&
-            ECommons.Throttlers.EzThrottler.Throttle("Saucy.Mahjong.RankResult", 1500))
+            CanCloseResults() && ECommons.Throttlers.EzThrottler.Throttle("Saucy.Mahjong.RankResult", 1500))
         {
             Decide("ranked result: close");
             rank->FireCallbackInt(-1);
@@ -86,6 +140,12 @@ internal static unsafe class MahjongAutoPlay
         var game = agent->Game;
         TrackRiichi(game);
         var state = MahjongGame.GetState(game);
+        if (state is RoundResultState or RonResultState or DrawResultState)
+        {
+            PressNext(game, state);
+            return;
+        }
+
         if (state != lastState)
         {
             lastState = state;
@@ -99,6 +159,7 @@ internal static unsafe class MahjongAutoPlay
         }
 
         actAt = 0;
+        MahjongBrain.OpenTanyaoCounts = GameMain.Instance()->CurrentContentFinderConditionId is not (FullMatchWithoutKuitan or QuickMatchWithoutKuitan);
         try
         {
             if (state == MahjongGame.OwnTurnState && riichiSlot != NoRiichi)
@@ -135,20 +196,16 @@ internal static unsafe class MahjongAutoPlay
                     MatchFinished?.Invoke(place);
                 }
 
-                if (GenericHelpers.TryGetAddonByName<AtkUnitBase>("EmjTotalResult", out var results) && GenericHelpers.IsAddonReady(results))
+                if (GenericHelpers.TryGetAddonByName<AtkUnitBase>("EmjTotalResult", out var results) && GenericHelpers.IsAddonReady(results) && CanCloseResults())
                 {
                     Decide("match result: end match");
                     results->FireCallbackInt(-1);
+                    actAt = Environment.TickCount64 + EndMatchRetryMs;
                 }
                 else
                 {
                     actAt = Environment.TickCount64 + ThinkMs;
                 }
-            }
-            else if (state is RoundResultState or RonResultState or DrawResultState)
-            {
-                Decide("round result: next");
-                MahjongGame.SendInput(agent, NextRound);
             }
             else if (state == CallChoiceState)
             {
@@ -166,6 +223,37 @@ internal static unsafe class MahjongAutoPlay
             Svc.Log.Error(ex, "[Mahjong] Auto-play failed; turning it off.");
             Enabled = false;
             MahjongSession.StopForError();
+        }
+    }
+
+    private static void PressNext(AgentEmj.EmjGame* game, uint state)
+    {
+        var now = Environment.TickCount64;
+        var ready = MahjongGame.IsResultPageReady(game);
+        if (state != lastState)
+        {
+            lastState = state;
+            actAt = now + ThinkMs;
+            resultPageLateAt = now + ResultPageTimeoutMs;
+        }
+        else if (!ready)
+        {
+            actAt = now + ThinkMs;
+        }
+
+        // Pressing Next before the page is ready leaves the Mahjong window locked for the rest of the match.
+        if (ready && now >= actAt &&
+            GenericHelpers.TryGetAddonByName<AtkUnitBase>("Emj", out var table) && GenericHelpers.IsAddonReady(table) &&
+            AddonButton.TryClick(table, NextButtonNodeId))
+        {
+            Decide("round result: next");
+            actAt = now + ThinkMs;
+            resultPageLateAt = now + ResultPageTimeoutMs;
+        }
+        else if (now >= resultPageLateAt)
+        {
+            Svc.Log.Warning($"[Mahjong] Next has not been possible for {ResultPageTimeoutMs / 1000} s (state {state}, page ready: {ready})");
+            resultPageLateAt = now + ResultPageTimeoutMs;
         }
     }
 
@@ -303,7 +391,7 @@ internal static unsafe class MahjongAutoPlay
             var yaku = MahjongBrain.CallKeepsYaku(counts, after, view.Valued);
             var worth = WorthCalling(counts, after, view);
             counts[tile] += 2;
-            if (yaku && worth && (view.Valued.Contains(tile) || shanten < current))
+            if (yaku && worth && ((view.Valued.Contains(tile) && counts[tile] < 3) || shanten < current))
             {
                 Decide($"call: pon tile {tile} (shanten {current} -> {shanten}), options [{string.Join(", ", options)}]");
                 MahjongGame.SendInput(agent, PickOption, options.IndexOf(PonOption));

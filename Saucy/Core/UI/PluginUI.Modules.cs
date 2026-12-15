@@ -77,76 +77,6 @@ public unsafe partial class PluginUI
         SaucyTheme.DrawCard(TriadStrings.Dependencies, TriadStrings.OptionalIntegrations, DrawSliceIsRightDependencies);
     }
 
-    private static void DrawGateRunnerPanel()
-    {
-        SaucyTheme.DrawCard(GamesStrings.Options, null, DrawGateRunnerPanelBody);
-        SaucyTheme.DrawCard(TriadStrings.Dependencies, null, DrawGateRunnerDependencies);
-    }
-
-    private static void DrawGateRunnerDependencies() =>
-        PluginDependenciesUi.Draw(
-            GamesStrings.MappingTheRealmAndVnavmeshAreRequiredBossModAndAutoRetainerAreOpt,
-            [
-                PluginDependenciesUi.MappingTheRealmPlugin(
-                    GamesStrings.RequiredTravelsToTheGATEsAndToTheCuffACurAndOutOnALimbMachin),
-                PluginDependenciesUi.Vnavmesh(
-                    GamesStrings.RequiredFindsTheWalkingPathsMappingTheRealmUsesAndWalksToTheSafe),
-                PluginDependenciesUi.BossModPlugin(
-                    GamesStrings.OptionalDodgesTheHazardsInSliceIsRight),
-                PluginDependenciesUi.AutoRetainerPlugin(
-                    DependenciesStrings.CollectsAndReassignsRetainerVenturesSaucyEnablesItAtTheBellA)
-            ]);
-
-    private static void DrawGateRunnerPanelBody()
-    {
-        ImGui.TextWrapped(GamesStrings.CyclesThroughEnabledGATEsAirForceOneSliceIsRightAndAnyWayThe);
-
-        var activity = C.GoldSaucerGates.BetweenGates;
-        if (ImGui.RadioButton($"{GamesStrings.CuffACurBetweenGATEs}###SaucyGateRunnerCuff", activity == BetweenGatesActivity.CuffACur))
-        {
-            C.GoldSaucerGates.BetweenGates = BetweenGatesActivity.CuffACur;
-            C.Save();
-        }
-
-        if (ImGui.RadioButton($"{GamesStrings.OutOnALimbBetweenGATEs}###SaucyGateRunnerLimb", activity == BetweenGatesActivity.OutOnALimb))
-        {
-            C.GoldSaucerGates.BetweenGates = BetweenGatesActivity.OutOnALimb;
-            C.Save();
-        }
-
-        if (ImGui.RadioButton($"{GamesStrings.ChocoboRacingBetweenGATEs}###SaucyGateRunnerRacing", activity == BetweenGatesActivity.ChocoboRacing))
-        {
-            C.GoldSaucerGates.BetweenGates = BetweenGatesActivity.ChocoboRacing;
-            C.Save();
-        }
-
-        ImGuiComponents.HelpMarker(GamesStrings.ChocoboRacingBetweenGATEsHelp);
-        if (ImGui.RadioButton($"{GamesStrings.DomanMahjongBetweenGATEs}###SaucyGateRunnerMahjong", activity == BetweenGatesActivity.Mahjong))
-        {
-            C.GoldSaucerGates.BetweenGates = BetweenGatesActivity.Mahjong;
-            C.Save();
-        }
-
-        ImGuiComponents.HelpMarker(GamesStrings.DomanMahjongBetweenGATEsHelp);
-        if (ImGui.RadioButton($"{GamesStrings.WaitBetweenGATEs}###SaucyGateRunnerIdle", activity == BetweenGatesActivity.Idle))
-        {
-            C.GoldSaucerGates.BetweenGates = BetweenGatesActivity.Idle;
-            C.Save();
-        }
-
-        var bellTrips = C.GoldSaucerGates.RetainerBellTrips;
-        if (ImGui.Checkbox($"{GamesStrings.VisitASummoningBellBetweenGATEsWhenRetainersAreReady}###SaucyGateRunnerBell", ref bellTrips))
-        {
-            C.GoldSaucerGates.RetainerBellTrips = bellTrips;
-            C.Save();
-        }
-
-        ImGui.SameLine();
-        ImGuiComponents.HelpMarker(GamesStrings.BellTripHelp);
-
-        ImGui.TextDisabled(GoldSaucerGateRunner.Status);
-    }
-
     private static void DrawWindBlowsPanel()
     {
         SaucyTheme.DrawCard(GamesStrings.Options, null, () =>
@@ -397,9 +327,9 @@ public unsafe partial class PluginUI
         string status;
         if (GoldSaucerGateRunner.IsRunning)
         {
-            status = ModuleDisplayNames.GateRunner;
+            status = GoldSaucerGateRunner.PlaysTournamentsOnly ? ModuleDisplayNames.TripleTriad : ModuleDisplayNames.GateRunner;
         }
-        else if (TriadRunSession.ModuleEnabled)
+        else if (TriadRunSession.ModuleEnabled || TriadBattlehallCup.IsRunning || TriadCardTour.IsRunning)
         {
             status = ModuleDisplayNames.TripleTriad;
         }
@@ -453,7 +383,7 @@ public unsafe partial class PluginUI
         }
 
         var sessionDelta = C.SessionStats.MGPWon + C.SessionStats.CuffMGP + C.SessionStats.LimbMGP + C.SessionStats.MinerMGP +
-                           C.SessionStats.AirForceMGP + C.SessionStats.BrawlerMGP;
+                           C.SessionStats.AirForceMGP + C.SessionStats.BrawlerMGP + C.SessionStats.TournamentMGP;
 
         return new()
         {

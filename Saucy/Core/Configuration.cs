@@ -17,6 +17,7 @@ public class Configuration : IPluginConfiguration
     public const int ConfigVersionLanguageCode = 2;
     public const int ConfigVersionBellTrips = 3;
     public const int ConfigVersionRaceRewards = 4;
+    public const int ConfigVersionBetweenGatesList = 5;
 
     public const int GameRecommendedDeckIndex = -2;
     public ObservableCollection<string> EnabledModules = [];
@@ -43,6 +44,9 @@ public class Configuration : IPluginConfiguration
     public bool ShowDebugUi { get; set; }
 
     public int TriadMatchCount { get; set; } = 1;
+    public bool TriadWinsOnly { get; set; }
+    public int TriadCardTourMatchLimit { get; set; } = 50;
+    public bool TriadCupPlayNpcs { get; set; }
 
     public MgpStopSettings TriadMgpStop { get; set; } = new();
 
@@ -128,6 +132,22 @@ public class Configuration : IPluginConfiguration
         Version = ConfigVersionRaceRewards;
         Save();
         return moved;
+    }
+
+    public void MigrateToBetweenGatesList()
+    {
+        if (Version >= ConfigVersionBetweenGatesList)
+        {
+            return;
+        }
+
+        if (GoldSaucerGates.BetweenGates != BetweenGatesActivity.Idle)
+        {
+            GoldSaucerGates.BetweenGatesGames = [new() { Game = GoldSaucerGates.BetweenGates }];
+        }
+
+        Version = ConfigVersionBetweenGatesList;
+        Save();
     }
 
     public void MigrateToBellTrips()
@@ -228,13 +248,39 @@ public enum BetweenGatesActivity
     CuffACur,
     OutOnALimb,
     ChocoboRacing,
-    Mahjong
+    Mahjong,
+    FinerMiner,
+    MiniCactpot,
+    TripleTriad,
+    JumboCactpot,
+    ChocoboBreeding
+}
+
+[Serializable]
+public class BetweenGatesEntry
+{
+    public BetweenGatesActivity Game { get; set; }
+
+    public int Goal { get; set; }
+
+    public int RankGoal { get; set; }
+
+    public int TriadId { get; set; }
+
+    public bool UntilAllCards { get; set; }
 }
 
 [Serializable]
 public class GoldSaucerGateSettings
 {
+    // Only read to migrate.
     public BetweenGatesActivity BetweenGates { get; set; } = BetweenGatesActivity.CuffACur;
+
+    public List<BetweenGatesEntry> BetweenGatesGames { get; set; } = [];
+
+    public Dictionary<ulong, DateTime> MiniCactpotDoneUntilUtc { get; set; } = [];
+
+    public Dictionary<ulong, DateTime> JumboCactpotDoneUntilUtc { get; set; } = [];
 
     public bool SliceIsRightAutoMovement { get; set; }
 
@@ -247,4 +293,8 @@ public class GoldSaucerGateSettings
     public bool TimelineNotifySound { get; set; }
 
     public bool RetainerBellTrips { get; set; }
+
+    public bool JoinOpenTournaments { get; set; }
+
+    public Dictionary<ulong, long> LastOpenTournamentSlot { get; set; } = [];
 }

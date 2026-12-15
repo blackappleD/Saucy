@@ -56,7 +56,7 @@ public partial class TriadSession
 
     private void ResetDeckOptimizer()
     {
-        if (!OptimizerInProgress && !HasOptimizedDeckApplied && string.IsNullOrEmpty(_cachedDeckSlottedSessionKey))
+        if (!OptimizerInProgress && !HasOptimizedDeckApplied && !_optimizerTimedOut && string.IsNullOrEmpty(_cachedDeckSlottedSessionKey))
         {
             return;
         }
@@ -127,17 +127,12 @@ public partial class TriadSession
             return;
         }
 
-        if (OptimizerInProgress)
+        if (TriadDeckOptimizerJobs.IsRunningForSessionKey(sessionKey))
         {
             return;
         }
 
         if (IsOptimizerStartBlockedForSessionLocked(sessionKey))
-        {
-            return;
-        }
-
-        if (_optimizerTimedOut)
         {
             return;
         }
@@ -289,7 +284,7 @@ public partial class TriadSession
 
     private void UpdateDeckOptimizerPause() =>
         TriadDeckOptimizerJobs.UpdatePause(
-            _pauseOptimizerForSolver ||
+            moveCalc is { IsCompleted: false } ||
             _pauseOptimizerForActiveTriad ||
             _pauseOptimizerForNavmesh ||
             _pauseOptimizerForQuestionable);

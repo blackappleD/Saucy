@@ -20,6 +20,10 @@ public class Stats
 
     public Dictionary<uint, int> CardsWon = [];
 
+    public int CupMatches = 0;
+    public int CupWins = 0;
+    public int CupPoints = 0;
+
     public int CuffBruisings = 0;
 
     public int CuffBrutals = 0;
@@ -48,6 +52,20 @@ public class Stats
     public int MinerMGP = 0;
 
     public Dictionary<string, int> NPCsPlayed = [];
+
+    public int TournamentFirstPlaces = 0;
+
+    public int TournamentMGP = 0;
+
+    public int TournamentsPlayed = 0;
+
+    public int TournamentTopThrees = 0;
+
+    public void AddCardDrop(uint cardId)
+    {
+        CardsDroppedWithSaucy++;
+        CardsWon[cardId] = CardsWon.GetValueOrDefault(cardId) + 1;
+    }
 }
 
 public static class StatsBonusHelper

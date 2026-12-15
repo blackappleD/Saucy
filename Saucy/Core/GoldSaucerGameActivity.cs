@@ -22,6 +22,9 @@ internal static class GoldSaucerGameActivity
             ChocoboBreeding.StableErrand.IsRunning ||
             Mahjong.MahjongSession.IsActive ||
             GoldSaucerGateRunner.IsAtGate ||
+            TriadBattlehallCup.IsTalking ||
+            TriadCardTour.IsAtHallDoor ||
+            TriadCupPrize.IsRunning ||
             IsGateAutoMovementActive())
         {
             return true;

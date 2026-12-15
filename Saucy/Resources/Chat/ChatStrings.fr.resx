@@ -53,9 +53,6 @@
   <data name="ChocoboRacingFinishedXRacesTurningItOff" xml:space="preserve">
     <value>[Saucy] Courses de chocobos a terminé {0} courses. Désactivation.</value>
   </data>
-  <data name="ChocoboRacingNeedsTheseKeybindsWithoutAModifierKeyX" xml:space="preserve">
-    <value>[Saucy] Courses de chocobos a besoin de ces raccourcis sans touche de modification : {0}.</value>
-  </data>
   <data name="ChocoboRacingNowRunsRacesWithRewards" xml:space="preserve">
     <value>[Saucy] Courses de chocobos lance désormais des courses avec récompenses. Votre ancien parcours ne donnait ni expérience ni MGP. Vous pouvez le rétablir sur la page Courses de chocobos.</value>
   </data>
@@ -104,9 +101,6 @@
   <data name="GATERunnerStoppedFinishingTheCurrentRoundFirst" xml:space="preserve">
     <value>[Saucy] JACTA arrêtés. Fin du tour en cours d’abord.</value>
   </data>
-  <data name="GATERunnerTimedOutDuringAGameStopping" xml:space="preserve">
-    <value>[Saucy] Délai dépassé en jeu. Arrêt des JACTA.</value>
-  </data>
   <data name="InstallOrUpdateMappingTheRealmToTravelToNPCsFromSaucy" xml:space="preserve">
     <value>[Saucy] Installez ou mettez à jour MappingTheRealm pour rejoindre les PNJ depuis Saucy.</value>
   </data>
@@ -130,9 +124,6 @@
   </data>
   <data name="SelectingFirstDeck" xml:space="preserve">
     <value>[Saucy] Sélection du premier deck…</value>
-  </data>
-  <data name="StartTheGATERunnerInTheGoldSaucerWithMappingTheRealmInstalle" xml:space="preserve">
-    <value>[Saucy] Lancez les JACTA dans le Gold Saucer avec MappingTheRealm installé.</value>
   </data>
   <data name="StoppedAllNavigationAndAutomation" xml:space="preserve">
     <value>[Saucy] Navigation et automatisation arrêtées.</value>
@@ -245,5 +236,80 @@ Saucy ne peut pas s’y rendre — entrez via l’Outil de mission.</value>
   </data>
   <data name="AutomaticBreedingStoppedFormMissing" xml:space="preserve">
     <value>[Saucy] L’élevage automatique est arrêté : aucun certificat de chocobo retraité ou de jeune chocobo dans votre inventaire. Saucy ne recommence pas de lui-même.</value>
+  </data>
+  <data name="OpenTournamentSignUpIsOpenGoingThereAfterTheCurrentRound" xml:space="preserve">
+    <value>[Saucy] Les inscriptions au tournoi officiel sont ouvertes. Départ après la partie en cours.</value>
+  </data>
+  <data name="CouldNotPlayTheOpenTournamentTryingTheNextOne" xml:space="preserve">
+    <value>[Saucy] Impossible de jouer ce tournoi officiel. Nouvel essai au prochain.</value>
+  </data>
+  <data name="OpenTournamentFinishedInPlaceXWithXPoints" xml:space="preserve">
+    <value>[Saucy] Tournoi officiel terminé : place {0} avec {1} points.</value>
+  </data>
+  <data name="TheGATERunnerNeedsMappingTheRealm" xml:space="preserve">
+    <value>[Saucy] L’automatisation des JACTA nécessite MappingTheRealm.</value>
+  </data>
+  <data name="XDoesNotWorkRightNowTryingItAgainInYMinutes" xml:space="preserve">
+    <value>[Saucy] {0} ne fonctionne pas pour le moment. Passage à autre chose, nouvel essai dans {1} minutes.</value>
+  </data>
+  <data name="XIsSkippedWhileAutomaticBreedingRuns" xml:space="preserve">
+    <value>[Saucy] {0} est ignoré tant que l’élevage automatique est actif.</value>
+  </data>
+  <data name="PlayingOpenTournamentsUntilYouStop" xml:space="preserve">
+    <value>[Saucy] Participation aux tournois officiels jusqu’à ce que vous arrêtiez.</value>
+  </data>
+  <data name="StoppedPlayingOpenTournaments" xml:space="preserve">
+    <value>[Saucy] Participation aux tournois officiels arrêtée.</value>
+  </data>
+  <data name="PlayingTheBattlehallCup" xml:space="preserve">
+    <value>[Saucy] Tournoi de l’Arène Triple Triade : je joue jusqu’à épuisement de vos matchs.</value>
+  </data>
+  <data name="BattlehallCupStoppedXPlayedXWonXPoints" xml:space="preserve">
+    <value>[Saucy] Tournoi de l’Arène Triple Triade arrêté : {0} joués, {1} gagnés, {2} points cette fois.</value>
+  </data>
+  <data name="YouAreStillOnTheMatchingList" xml:space="preserve">
+    <value>[Saucy] Vous êtes toujours sur la liste d’attente. Acceptez vous-même le prochain match ou quittez l’Arène Triple Triade.</value>
+  </data>
+  <data name="TheBattlehallCupOnlyWorksOnYourHomeWorld" xml:space="preserve">
+    <value>[Saucy] Le tournoi de l’Arène Triple Triade n’est possible que sur votre Monde d’origine.</value>
+  </data>
+  <data name="ThereIsNoBattlehallCupRightNow" xml:space="preserve">
+    <value>[Saucy] Aucun tournoi n’est en cours à l’Arène Triple Triade.</value>
+  </data>
+  <data name="CouldNotGetAnyFurtherInTheBattlehall" xml:space="preserve">
+    <value>[Saucy] Impossible de continuer le tournoi de l’Arène Triple Triade, arrêt.</value>
+  </data>
+  <data name="CardTourStartedXNPCsXNotUnlocked" xml:space="preserve">
+    <value>[Saucy] Tournée des cartes commencée. PNJ avec des cartes manquantes : {0}. Pas encore jouables : {1}.</value>
+  </data>
+  <data name="CardTourOverXNewCardsXMatches" xml:space="preserve">
+    <value>[Saucy] Tournée des cartes arrêtée. Nouvelles cartes : {0}, matchs : {1}.</value>
+  </data>
+  <data name="CardTourLeavesXForNowAfterXMatches" xml:space="preserve">
+    <value>[Saucy] Tournée des cartes : {0} est laissé de côté pour l’instant (matchs joués : {1}).</value>
+  </data>
+  <data name="CardTourSkipsTheBattlehallForNow" xml:space="preserve">
+    <value>[Saucy] Tournée des cartes : impossible d’entrer dans l’Arène Triple Triade, ses PNJ sont laissés de côté pour l’instant.</value>
+  </data>
+  <data name="CardTourCannotPlayTheRemainingNPCs" xml:space="preserve">
+    <value>[Saucy] Tournée des cartes : impossible de jouer pour l’instant contre les PNJ qui ont les cartes restantes.</value>
+  </data>
+  <data name="CardTourOutOfMGP" xml:space="preserve">
+    <value>[Saucy] Tournée des cartes : pas assez de PGS pour le prochain match.</value>
+  </data>
+  <data name="YouAlreadyHaveEveryCardFromNPCs" xml:space="preserve">
+    <value>[Saucy] Vous avez toutes les cartes que les PNJ peuvent donner.</value>
+  </data>
+  <data name="CouldNotReachTheTournamentRecordkeeper" xml:space="preserve">
+    <value>[Saucy] Impossible de parler à la personne chargée du tournoi.</value>
+  </data>
+  <data name="CollectedTheBattlehallCupPrize" xml:space="preserve">
+    <value>[Saucy] Votre récompense du tournoi de l’Arène Triple Triade a été récupérée.</value>
+  </data>
+  <data name="NoBattlehallCupPrizeToCollect" xml:space="preserve">
+    <value>[Saucy] Aucune récompense du tournoi de l’Arène Triple Triade à récupérer pour l’instant.</value>
+  </data>
+  <data name="NoMoreNPCMatchesWhileWaiting" xml:space="preserve">
+    <value>[Saucy] Le match de tournoi n’a pas attendu la fin du match contre le PNJ. Plus de matchs contre des PNJ pendant cette session.</value>
   </data>
 </root>

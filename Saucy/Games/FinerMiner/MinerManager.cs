@@ -117,7 +117,7 @@ public unsafe partial class MinerManager(MinerConfig cfg)
     private static IGameObject? FindNearestMinerMachine() =>
         ObjectHelper.FindNearest(
             ArcadeMachineScopes.Miner,
-            ObjectHelper.GetHorizontalEdgeDistance,
+            ObjectHelper.GetMachineDistance,
             static obj => obj.BaseId == ArcadeMachineBaseIds.Miner[0] ? 2.5f : 4f);
 
     public static bool IsAnyMinerMachineInRange()
@@ -130,7 +130,7 @@ public unsafe partial class MinerManager(MinerConfig cfg)
             }
 
             var maxDistance = obj.BaseId == ArcadeMachineBaseIds.Miner[0] ? 2.5f : 4f;
-            if (ObjectHelper.GetHorizontalEdgeDistance(obj) <= maxDistance)
+            if (ObjectHelper.GetMachineDistance(obj) <= maxDistance)
             {
                 return true;
             }
@@ -247,7 +247,7 @@ public unsafe partial class MinerManager(MinerConfig cfg)
                 return;
             }
 
-            if (ArcadeMachineSession.TickPendingShutdown(Machine))
+            if (ArcadeMachineSession.TickPendingShutdown(Machine, IsInActiveMinigame))
             {
                 return;
             }
@@ -281,9 +281,9 @@ public unsafe partial class MinerManager(MinerConfig cfg)
 
             if (!GoldSaucerArcadeRunSession.ShouldContinue(Machine))
             {
-                if (GoldSaucerArcadeRunSession.HasStopCondition(Machine))
+                if (GoldSaucerArcadeRunSession.IsGoalReached(Machine))
                 {
-                    ArcadeMachineSession.RequestShutdown(Machine);
+                    ArcadeMachineSession.RequestShutdown(Machine, goalReached: true);
                 }
 
                 return;

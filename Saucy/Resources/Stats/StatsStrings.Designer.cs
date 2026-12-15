@@ -69,9 +69,21 @@ namespace Saucy.Resources.Stats {
             }
         }
 
+        internal static string CupPoints {
+            get {
+                return ResourceManager.GetString("CupPoints", resourceCulture);
+            }
+        }
+
         internal static string Draws {
             get {
                 return ResourceManager.GetString("Draws", resourceCulture);
+            }
+        }
+
+        internal static string FirstPlaces {
+            get {
+                return ResourceManager.GetString("FirstPlaces", resourceCulture);
             }
         }
 
@@ -123,6 +135,12 @@ namespace Saucy.Resources.Stats {
             }
         }
 
+        internal static string NoCupMatchesPlayed {
+            get {
+                return ResourceManager.GetString("NoCupMatchesPlayed", resourceCulture);
+            }
+        }
+
         internal static string NoGamesPlayed {
             get {
                 return ResourceManager.GetString("NoGamesPlayed", resourceCulture);
@@ -132,6 +150,12 @@ namespace Saucy.Resources.Stats {
         internal static string NoRacesRun {
             get {
                 return ResourceManager.GetString("NoRacesRun", resourceCulture);
+            }
+        }
+
+        internal static string NoTournamentsPlayed {
+            get {
+                return ResourceManager.GetString("NoTournamentsPlayed", resourceCulture);
             }
         }
 
@@ -177,9 +201,27 @@ namespace Saucy.Resources.Stats {
             }
         }
 
+        internal static string TopThreePlaces {
+            get {
+                return ResourceManager.GetString("TopThreePlaces", resourceCulture);
+            }
+        }
+
+        internal static string Tournaments {
+            get {
+                return ResourceManager.GetString("Tournaments", resourceCulture);
+            }
+        }
+
         internal static string Wins {
             get {
                 return ResourceManager.GetString("Wins", resourceCulture);
+            }
+        }
+
+        internal static string XCupMatches {
+            get {
+                return ResourceManager.GetString("XCupMatches", resourceCulture);
             }
         }
 
@@ -204,6 +246,12 @@ namespace Saucy.Resources.Stats {
         internal static string XRaces {
             get {
                 return ResourceManager.GetString("XRaces", resourceCulture);
+            }
+        }
+
+        internal static string XTournaments {
+            get {
+                return ResourceManager.GetString("XTournaments", resourceCulture);
             }
         }
 

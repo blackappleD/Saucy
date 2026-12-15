@@ -77,29 +77,24 @@ public sealed partial class Saucy
 
     private static void TryDismissGoldSaucerReward() => GoldSaucerRewardHelper.TryDismiss();
 
-    internal void DisableArcadeModule(string moduleName)
+    internal void DisableArcadeModule(GoldSaucerArcadeMachine machine, bool isFinished)
     {
-        if (moduleName == ModuleNames.CuffACur)
-        {
-            C.SetModuleEnabled(ModuleNames.CuffACur, false);
-            GoldSaucerArcadeRunSession.ClearStopForDutyFinder(GoldSaucerArcadeMachine.Cuff);
-            GoldSaucerArcadeFakeBreak.Clear(GoldSaucerArcadeMachine.Cuff);
-        }
-        else if (moduleName == ModuleNames.OutOnALimb)
-        {
-            C.SetModuleEnabled(ModuleNames.OutOnALimb, false);
-            GoldSaucerArcadeRunSession.ClearStopForDutyFinder(GoldSaucerArcadeMachine.Limb);
-            GoldSaucerArcadeFakeBreak.Clear(GoldSaucerArcadeMachine.Limb);
-        }
-        else if (moduleName == ModuleNames.FinerMiner)
-        {
-            C.SetModuleEnabled(ModuleNames.FinerMiner, false);
-            GoldSaucerArcadeRunSession.ClearStopForDutyFinder(GoldSaucerArcadeMachine.Miner);
-            GoldSaucerArcadeFakeBreak.Clear(GoldSaucerArcadeMachine.Miner);
-        }
-
+        C.SetModuleEnabled(GoldSaucerArcadeMachineHelper.GetModuleName(machine), false);
+        GoldSaucerArcadeRunSession.ClearStopForDutyFinder(machine);
+        GoldSaucerArcadeFakeBreak.Clear(machine);
         C.Save();
 
+        // A run that is only stopped, or an entry of the runner's list, must not log the player out.
+        if (!isFinished || GoldSaucerGateRunner.IsRunning)
+        {
+            return;
+        }
+
+        AnnounceFinishedRun();
+    }
+
+    internal void AnnounceFinishedRun()
+    {
         if (C.PlaySound)
         {
             PlaySound();
@@ -152,11 +147,6 @@ public sealed partial class Saucy
                 {
                     TriadCardFarmSession.DetectAndProcessDrops(obj.cardItemId);
                     cardStatsRecorded = TriadCardFarmSession.IsFarmRewardItem(obj.cardItemId);
-                    if (!TriadCardFarmSession.IsComplete() &&
-                        TriadCardFarmSession.ShouldScheduleDropVerification(obj.cardItemId))
-                    {
-                        TriadCardFarmSession.ScheduleDropVerification(obj.cardItemId);
-                    }
                 }
                 else if (TriadRunSession.PlayUntilCardDrops && obj.cardItemId > 0)
                 {
@@ -189,6 +179,7 @@ public sealed partial class Saucy
                 }
             }
 
+            TriadCardTour.OnMatchResult(obj.isWin);
             TriadRematchAutomation.RecordMatchResultIfNeeded();
 
             C.Save();
@@ -208,17 +199,6 @@ public sealed partial class Saucy
             return;
         }
 
-        C.UpdateStats(stats =>
-        {
-            stats.CardsDroppedWithSaucy++;
-            if (stats.CardsWon.TryGetValue((uint)droppedCard.CardId, out var count))
-            {
-                stats.CardsWon[(uint)droppedCard.CardId] = count + 1;
-            }
-            else
-            {
-                stats.CardsWon[(uint)droppedCard.CardId] = 1;
-            }
-        });
+        C.UpdateStats(stats => stats.AddCardDrop((uint)droppedCard.CardId));
     }
 }

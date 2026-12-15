@@ -4,6 +4,7 @@ using ECommons.UIHelpers.AddonMasterImplementations;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Excel.Sheets;
+using Lumina.Text.ReadOnly;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -39,10 +40,10 @@ public static unsafe class SelectStringHelper
         TryGetAgentMenu(out menu, SelectYesnoHelper.IsTriadAddon);
 
     public static bool IsArcadeYesnoMenu(AddonSelectString* menu) =>
-        IsAgentArcadeStartMenu(menu, SelectYesnoHelper.IsArcadeAddon);
+        IsAgentMenu(menu, SelectYesnoHelper.IsArcadeAddon, ArcadeStartMenuMaxEntryCount);
 
     public static bool IsTriadYesnoMenu(AddonSelectString* menu) =>
-        IsAgentYesnoMenu(menu, SelectYesnoHelper.IsTriadAddon);
+        IsAgentMenu(menu, SelectYesnoHelper.IsTriadAddon, YesnoMenuEntryCount);
 
     public static bool TryGetLotteryDailyMenu(out AddonSelectString* menu) =>
         TryGetAgentMenu(out menu, SelectYesnoHelper.IsLotteryDailyAddon);
@@ -50,15 +51,17 @@ public static unsafe class SelectStringHelper
     public static bool TryGetLotteryWeeklyMenu(out AddonSelectString* menu) =>
         TryGetAgentMenu(out menu, SelectYesnoHelper.IsLotteryWeeklyAddon);
 
-    public static bool IsLotteryDailyYesnoMenu(AddonSelectString* menu) =>
-        IsAgentYesnoMenu(menu, SelectYesnoHelper.IsLotteryDailyAddon);
-
-    public static bool IsLotteryWeeklyYesnoMenu(AddonSelectString* menu) =>
-        IsAgentYesnoMenu(menu, SelectYesnoHelper.IsLotteryWeeklyAddon);
-
     public static bool TrySelectYesEntry(AddonSelectString* menu) => TrySelectEntry(menu, YesEntryIndex);
 
     public static bool TrySelectNoEntry(AddonSelectString* menu) => TrySelectEntry(menu, NoEntryIndex);
+
+    public static bool HasEntry(AddonSelectString* menu, ReadOnlySeString text) => FindEntry(menu, text) >= 0;
+
+    public static bool TrySelectEntryByText(AddonSelectString* menu, ReadOnlySeString text) =>
+        FindEntry(menu, text) is >= 0 and var index && TrySelectEntry(menu, index);
+
+    private static int FindEntry(AddonSelectString* menu, ReadOnlySeString text) =>
+        Array.FindIndex(new AddonMaster.SelectString(menu).Entries, entry => SelectYesnoHelper.MatchesText(entry.Text, text));
 
     public static bool TrySelectEntry(AddonSelectString* menu, int index)
     {
@@ -175,7 +178,7 @@ public static unsafe class SelectStringHelper
         return false;
     }
 
-    private static bool IsAgentYesnoMenu(AddonSelectString* menu, AgentAddonPredicate isAgentAddon)
+    private static bool IsAgentMenu(AddonSelectString* menu, AgentAddonPredicate isAgentAddon, int maxEntryCount)
     {
         if (menu == null || !isAgentAddon(&menu->AtkUnitBase))
         {
@@ -188,28 +191,8 @@ public static unsafe class SelectStringHelper
             return false;
         }
 
-        return TryGetEntryCount(menu, out var entryCount) && entryCount == YesnoMenuEntryCount;
-    }
-
-    private static bool IsAgentArcadeStartMenu(AddonSelectString* menu, AgentAddonPredicate isAgentAddon)
-    {
-        if (menu == null || !isAgentAddon(&menu->AtkUnitBase))
-        {
-            return false;
-        }
-
-        var listNode = menu->AtkUnitBase.GetNodeById(ListNodeId);
-        if (listNode == null || !listNode->IsVisible())
-        {
-            return false;
-        }
-
-        if (!TryGetEntryCount(menu, out var entryCount))
-        {
-            return false;
-        }
-
-        return entryCount is >= YesnoMenuEntryCount and <= ArcadeStartMenuMaxEntryCount;
+        return TryGetEntryCount(menu, out var entryCount) &&
+               entryCount >= YesnoMenuEntryCount && entryCount <= maxEntryCount;
     }
 
     public static bool TryGetArcadeMenuEntryCount(AddonSelectString* menu, out int entryCount) =>

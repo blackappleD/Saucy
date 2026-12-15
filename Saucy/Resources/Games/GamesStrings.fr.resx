@@ -92,9 +92,6 @@
   <data name="CountWinsOnly" xml:space="preserve">
     <value>Compter seulement les victoires</value>
   </data>
-  <data name="CuffACurBetweenGATEs" xml:space="preserve">
-    <value>Gilg-a-Moche entre les JACTA</value>
-  </data>
   <data name="CyclesThroughEnabledGATEsAirForceOneSliceIsRightAndAnyWayThe" xml:space="preserve">
     <value>Parcourt les JACTA activées : As de l’air, La coupe est pleine et Un sacré courant d’air. Nécessite MappingTheRealm. La coupe est pleine requiert aussi Boss Mod et le déplacement automatique. Un sacré courant d’air requiert le déplacement automatique.</value>
   </data>
@@ -251,9 +248,6 @@
   <data name="Options" xml:space="preserve">
     <value>Options</value>
   </data>
-  <data name="OutOnALimbBetweenGATEs" xml:space="preserve">
-    <value>Oh, la hache ! entre les JACTA</value>
-  </data>
   <data name="PathfindsYouOntoTheSafeSpotWhileYouAreOffIt" xml:space="preserve">
     <value>Vous guide jusqu’à la zone sûre si vous vous trouvez en dehors.</value>
   </data>
@@ -350,9 +344,6 @@
   <data name="SelfBuffs" xml:space="preserve">
     <value>Bonus personnels</value>
   </data>
-  <data name="SetTheseKeybindsWithoutAModifierKeyX" xml:space="preserve">
-    <value>Définissez ces raccourcis sans touche de modification : {0}</value>
-  </data>
   <data name="ShowsTheStatisticalSafeSpotDuringTheGATE" xml:space="preserve">
     <value>Affiche la zone sûre statistique pendant le JACTA.</value>
   </data>
@@ -433,9 +424,6 @@
   </data>
   <data name="UseFixedMatchCountBelowToStopAfterASetNumberOfGames" xml:space="preserve">
     <value>Utilisez « nombre fixe de matchs » ci-dessous pour arrêter après un nombre défini de parties.</value>
-  </data>
-  <data name="WaitBetweenGATEs" xml:space="preserve">
-    <value>Attendre entre les JACTA</value>
   </data>
   <data name="WaitingForTheRaceToStart" xml:space="preserve">
     <value>En attente du départ</value>
@@ -665,14 +653,8 @@
   <data name="RecommendedAllStatsEvenly" xml:space="preserve">
     <value>Recommandé (tous les attributs à parts égales)</value>
   </data>
-  <data name="ChocoboRacingBetweenGATEs" xml:space="preserve">
-    <value>Courses de chocobos entre les JACTA</value>
-  </data>
   <data name="ChocoboRacingBetweenGATEsHelp" xml:space="preserve">
-    <value>Utilise la piste de la page des courses de chocobos. Ne s’inscrit que si la prochaine JACTA est dans au moins 5 minutes, pour revenir à temps. Sans chocobo de course, Saucy attend.</value>
-  </data>
-  <data name="DomanMahjongBetweenGATEs" xml:space="preserve">
-    <value>Mahjong domien entre les JACTA</value>
+    <value>Utilise la piste de la page des courses de chocobos. Ne s’inscrit que si la prochaine JACTA est dans au moins 5 minutes, pour revenir à temps. Sans chocobo de course, Saucy passe au jeu suivant.</value>
   </data>
   <data name="DomanMahjongBetweenGATEsHelp" xml:space="preserve">
     <value>Utilise la partie choisie sur la page du mahjong. Ne commence que si la prochaine JACTA est dans au moins 10 minutes et ne quitte jamais une partie en cours : une longue partie ou file d’attente peut donc vous faire manquer une JACTA.</value>
@@ -685,5 +667,134 @@
   </data>
   <data name="QuestionableIsDoingTheQuest" xml:space="preserve">
     <value>Questionable fait la quête pour l’élevage</value>
+  </data>
+  <data name="JoinOpenTournaments" xml:space="preserve">
+    <value>Participer aux tournois officiels de Triple Triade</value>
+  </data>
+  <data name="JoinOpenTournamentsHelp" xml:space="preserve">
+    <value>Toutes les deux heures, dès l’ouverture des inscriptions : termine la partie en cours, vous inscrit, choisit les cartes, joue les trois manches puis revient. Les tournois passent avant les JACTA. L’inscription est impossible en équipe. Un tournoi par période d’inscription.</value>
+  </data>
+  <data name="AtTheOpenTournament" xml:space="preserve">
+    <value>Au tournoi officiel</value>
+  </data>
+  <data name="GamesBetweenGATEs" xml:space="preserve">
+    <value>Jeux entre les JACTA</value>
+  </data>
+  <data name="GamesBetweenGATEsHelp" xml:space="preserve">
+    <value>Saucy joue au premier jeu de la liste qui n’a pas atteint son objectif et qui tient avant la prochaine JACTA ou le prochain tournoi. Il ne change de jeu qu’entre deux parties. Les compteurs repartent de zéro à chaque démarrage de l’automatisation.</value>
+  </data>
+  <data name="NoGamesSaucyWaitsBetweenGATEs" xml:space="preserve">
+    <value>Aucun jeu : Saucy attend entre les JACTA.</value>
+  </data>
+  <data name="AddAGame" xml:space="preserve">
+    <value>Ajouter un jeu</value>
+  </data>
+  <data name="GoalZeroMeansNoLimit" xml:space="preserve">
+    <value>Objectif (0 = sans limite)</value>
+  </data>
+  <data name="StopAtRankZeroMeansOff" xml:space="preserve">
+    <value>Arrêt au rang de course (0 = désactivé)</value>
+  </data>
+  <data name="UntilIOwnAllOfTheirCards" xml:space="preserve">
+    <value>Jusqu’à posséder toutes ses cartes</value>
+  </data>
+  <data name="ChooseAnOpponent" xml:space="preserve">
+    <value>Choisir un adversaire</value>
+  </data>
+  <data name="MiniCactpotBetweenGATEsHelp" xml:space="preserve">
+    <value>Va voir le vendeur, achète vos tickets du jour avec vos PGS et les joue.</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>terminé</value>
+  </data>
+  <data name="TryingAgainLater" xml:space="preserve">
+    <value>nouvel essai plus tard</value>
+  </data>
+  <data name="GoingBackToTheGoldSaucer" xml:space="preserve">
+    <value>Retour au Gold Saucer</value>
+  </data>
+  <data name="OpenTournament" xml:space="preserve">
+    <value>Tournoi officiel</value>
+  </data>
+  <data name="NextSignUpAtX" xml:space="preserve">
+    <value>Prochaines inscriptions : {0}</value>
+  </data>
+  <data name="SignUpIsOpenNow" xml:space="preserve">
+    <value>Les inscriptions sont ouvertes</value>
+  </data>
+  <data name="JumboCactpotBetweenGATEsHelp" xml:space="preserve">
+    <value>Une fois par semaine, après le tirage : récupère vos gains à la caisse, puis achète vos tickets de la semaine avec vos PGS. Utilise les numéros choisis sur la page du Méga Cactpot.</value>
+  </data>
+  <data name="TournamentsNonstopHelp" xml:space="preserve">
+    <value>Se rend au tournoi officiel, choisit les cartes et joue pour vous, encore et encore tant que les inscriptions sont ouvertes. Elles ouvrent toutes les deux heures, pendant 30 minutes. Pour jouer aussi aux JACTA et à d’autres jeux entre-temps, utilisez l’automatisation des JACTA : elle joue un tournoi par période d’inscription.</value>
+  </data>
+  <data name="PlayTournaments" xml:space="preserve">
+    <value>Jouer aux tournois</value>
+  </data>
+  <data name="ChocoboBreedingBetweenGATEsHelp" xml:space="preserve">
+    <value>Achète, enregistre, enseigne, court, met à la retraite et fait saillir jusqu’à obtenir un chocobo de pedigree 9 au rang 50. Cela coûte des MGP et des gils, et la mise à la retraite est irréversible. Tant qu’un jeune chocobo n’est pas prêt, Saucy passe au jeu suivant. Ne commence que si la prochaine JACTA est dans au moins 5 minutes.</value>
+  </data>
+  <data name="BattlehallCup" xml:space="preserve">
+    <value>Tournoi de l’Arène Triple Triade</value>
+  </data>
+  <data name="BattlehallCupHelp" xml:space="preserve">
+    <value>Va à l’Arène Triple Triade, vous inscrit au tournoi en cours, joue jusqu’à épuisement de vos matchs, puis repart. Vous devez être sur votre Monde d’origine. D’autres joueurs sont nécessaires, trouver un adversaire peut donc prendre du temps.</value>
+  </data>
+  <data name="PlayTheCup" xml:space="preserve">
+    <value>Jouer le tournoi</value>
+  </data>
+  <data name="GoingToTheBattlehall" xml:space="preserve">
+    <value>En route vers l’Arène Triple Triade</value>
+  </data>
+  <data name="SigningUpForTheCup" xml:space="preserve">
+    <value>Inscription en cours</value>
+  </data>
+  <data name="WaitingForAnOpponent" xml:space="preserve">
+    <value>En attente d’un adversaire</value>
+  </data>
+  <data name="PlayingACupMatch" xml:space="preserve">
+    <value>Match en cours</value>
+  </data>
+  <data name="LeavingTheBattlehall" xml:space="preserve">
+    <value>Sortie de l’Arène Triple Triade</value>
+  </data>
+  <data name="CupProgressXPlayedXWonXPointsXLeft" xml:space="preserve">
+    <value>{0} joués, {1} gagnés, {2} points cette fois, {3} matchs restants</value>
+  </data>
+  <data name="CardTour" xml:space="preserve">
+    <value>Tournée des cartes</value>
+  </data>
+  <data name="CardTourHelp" xml:space="preserve">
+    <value>Se rend chez chaque PNJ dont il vous manque des cartes, construit un deck et joue jusqu’à les obtenir. Commence par les decks les plus faibles. Les PNJ contre qui vous perdez souvent ou qui ne donnent rien de nouveau seront réessayés au tour suivant.</value>
+  </data>
+  <data name="StartTheTour" xml:space="preserve">
+    <value>Commencer la tournée</value>
+  </data>
+  <data name="MatchesPerNPCWithoutANewCard" xml:space="preserve">
+    <value>Matchs par PNJ sans nouvelle carte</value>
+  </data>
+  <data name="ChoosingTheNextNPC" xml:space="preserve">
+    <value>Choix du prochain PNJ</value>
+  </data>
+  <data name="OnTheWayToX" xml:space="preserve">
+    <value>En route vers {0}</value>
+  </data>
+  <data name="PlayingAgainstX" xml:space="preserve">
+    <value>Match contre {0}</value>
+  </data>
+  <data name="CardTourProgressXCardsXMatchesXNPCsLeft" xml:space="preserve">
+    <value>Nouvelles cartes : {0}, matchs : {1}, PNJ restants ce tour-ci : {2}</value>
+  </data>
+  <data name="PlayingAnNPCWhileWaiting" xml:space="preserve">
+    <value>Match contre un PNJ en attendant un adversaire</value>
+  </data>
+  <data name="PlayNPCsWhileWaiting" xml:space="preserve">
+    <value>Jouer contre les PNJ de l’arène en attendant</value>
+  </data>
+  <data name="PlayNPCsWhileWaitingHelp" xml:space="preserve">
+    <value>Expérimental. Joue d’abord contre les PNJ dont il vous manque des cartes. Dès qu’un adversaire est trouvé, Saucy vous inscrit aussitôt et termine d’abord le match contre le PNJ. Si le match de tournoi n’attend pas, cela compte comme un abandon ; trois abandons par jour entraînent une pénalité de l’Outil de mission.</value>
+  </data>
+  <data name="CollectThePrize" xml:space="preserve">
+    <value>Récupérer la récompense</value>
   </data>
 </root>

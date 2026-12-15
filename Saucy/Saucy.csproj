@@ -4,11 +4,11 @@
         <Authors>Puni.sh, blackappleD</Authors>
         <!--
             Fork versioning: upstream's first three segments, then a four-digit
-            fork revision. Upstream uses the fourth segment itself (2.2.2.0), so
+            fork revision. Upstream uses the fourth segment itself (2.2.3.0), so
             starting the fork revision at 2001 keeps this branch strictly above
-            any upstream 2.2.2.x release and strictly below upstream 2.2.3.
+            any upstream 2.2.3.x release and strictly below upstream 2.2.4.
         -->
-        <Version>2.2.2.2001</Version>
+        <Version>2.2.3.2001</Version>
     </PropertyGroup>
 
     <!--

@@ -38,6 +38,9 @@ public sealed partial class Saucy
             RetainerBellTrip.Tick();
             TryStartArcadeBellTrip();
             GoldSaucerGateRunner.Tick();
+            TriadBattlehallCup.Tick();
+            TriadCardTour.Tick();
+            TriadCupPrize.Tick();
             ChocoboBreeding.BreedingRun.Tick();
             ChocoboBreeding.StableErrand.Tick();
             GoldSaucerGateTimeline.Tick();
@@ -92,19 +95,14 @@ public sealed partial class Saucy
 
                     if (TriadRunSession.CanFinalize())
                     {
-                        if (TriadCardFarmSession.HasPendingDrops() &&
-                            (TriadCardFarmSession.IsModeActive() || TriadCardFarmSession.SessionActive))
-                        {
-                            return;
-                        }
-
                         if (TriadDialogueSkip.IsBlockingTriadSessionEnd())
                         {
                             TalkHelper.TryAdvance("Saucy.TriadTalk");
                         }
                         else
                         {
-                            if (C.PlaySound && TriadRunSession.ShouldPlayRunCompleteSound())
+                            var isFinished = !GoldSaucerGateRunner.IsRunning && !TriadCardTour.IsRunning && !TriadBattlehallCup.IsRunning && TriadRunSession.IsFinishedRun;
+                            if (C.PlaySound && isFinished)
                             {
                                 PlaySound();
                             }
@@ -116,7 +114,7 @@ public sealed partial class Saucy
                             TriadRunSession.NumberOfTimes = TriadRunSession.SessionInitialPlayCount;
                             TriadRematchAutomation.ClearRematchPending();
 
-                            if (C.LogOutAfterTriadRun)
+                            if (C.LogOutAfterTriadRun && isFinished)
                             {
                                 ScheduleLogout();
                             }
@@ -206,17 +204,22 @@ public sealed partial class Saucy
 
     private static void TickDutyFinderDefer()
     {
-        if (!Svc.Condition[ConditionFlag.WaitingForDutyFinder])
-        {
-            return;
-        }
-
+        var isPopped = Svc.Condition[ConditionFlag.WaitingForDutyFinder];
         foreach (var machine in GoldSaucerArcadeMachineHelper.All)
         {
-            if (GoldSaucerArcadeMachineHelper.IsEnabled(machine))
+            if (!isPopped)
+            {
+                GoldSaucerArcadeRunSession.ClearStopForDutyFinder(machine);
+            }
+            else if (GoldSaucerArcadeMachineHelper.IsEnabled(machine))
             {
                 GoldSaucerArcadeRunSession.ArmStopForDutyFinder(machine);
             }
+        }
+
+        if (!isPopped)
+        {
+            return;
         }
 
         TriadRunSession.ApplyDutyFinderDeferIfNeeded();

@@ -53,9 +53,6 @@
   <data name="ChocoboRacingFinishedXRacesTurningItOff" xml:space="preserve">
     <value>[Saucy] 陆行鸟竞赛已完成 {0} 场，现已关闭。</value>
   </data>
-  <data name="ChocoboRacingNeedsTheseKeybindsWithoutAModifierKeyX" xml:space="preserve">
-    <value>[Saucy] 陆行鸟竞赛需要以下按键设置不带修饰键：{0}。</value>
-  </data>
   <data name="ChocoboRacingNowRunsRacesWithRewards" xml:space="preserve">
     <value>[Saucy] 陆行鸟竞赛现在会参加有奖励的比赛。之前的赛道不提供经验值和 MGP。你可以在陆行鸟竞赛页面改回来。</value>
   </data>
@@ -104,9 +101,6 @@
   <data name="GATERunnerStoppedFinishingTheCurrentRoundFirst" xml:space="preserve">
     <value>[Saucy] 自动机遇任务已停止，正在完成当前这一局。</value>
   </data>
-  <data name="GATERunnerTimedOutDuringAGameStopping" xml:space="preserve">
-    <value>[Saucy] 自动机遇任务在游戏中超时，正在停止。</value>
-  </data>
   <data name="InstallOrUpdateMappingTheRealmToTravelToNPCsFromSaucy" xml:space="preserve">
     <value>[Saucy] 请安装或更新 MappingTheRealm 以便从 Saucy 前往 NPC。</value>
   </data>
@@ -130,9 +124,6 @@
   </data>
   <data name="SelectingFirstDeck" xml:space="preserve">
     <value>[Saucy] 正在选择第一个卡组…</value>
-  </data>
-  <data name="StartTheGATERunnerInTheGoldSaucerWithMappingTheRealmInstalle" xml:space="preserve">
-    <value>[Saucy] 请在金碟游乐场内并安装 MappingTheRealm 后再启动自动机遇任务。</value>
   </data>
   <data name="StoppedAllNavigationAndAutomation" xml:space="preserve">
     <value>[Saucy] 已停止所有导航与自动化。</value>
@@ -245,5 +236,80 @@ Saucy 无法自动前往——请通过任务搜索器进入。</value>
   </data>
   <data name="AutomaticBreedingStoppedFormMissing" xml:space="preserve">
     <value>[Saucy] 自动繁殖已停止：背包中没有退役或雏鸟陆行鸟的登记证。Saucy 不会自行重新开始。</value>
+  </data>
+  <data name="OpenTournamentSignUpIsOpenGoingThereAfterTheCurrentRound" xml:space="preserve">
+    <value>[Saucy] 公开赛报名已开始。打完当前这一局后前往。</value>
+  </data>
+  <data name="CouldNotPlayTheOpenTournamentTryingTheNextOne" xml:space="preserve">
+    <value>[Saucy] 无法参加本次公开赛，将在下一次重试。</value>
+  </data>
+  <data name="OpenTournamentFinishedInPlaceXWithXPoints" xml:space="preserve">
+    <value>[Saucy] 公开赛结束：第 {0} 名，积分 {1}。</value>
+  </data>
+  <data name="TheGATERunnerNeedsMappingTheRealm" xml:space="preserve">
+    <value>[Saucy] 机遇任务自动巡回需要 MappingTheRealm。</value>
+  </data>
+  <data name="XDoesNotWorkRightNowTryingItAgainInYMinutes" xml:space="preserve">
+    <value>[Saucy] {0} 目前无法进行。先进行其他游戏，{1} 分钟后重试。</value>
+  </data>
+  <data name="XIsSkippedWhileAutomaticBreedingRuns" xml:space="preserve">
+    <value>[Saucy] 自动繁殖进行期间会跳过 {0}。</value>
+  </data>
+  <data name="PlayingOpenTournamentsUntilYouStop" xml:space="preserve">
+    <value>[Saucy] 将持续参加公开赛，直到你停止。</value>
+  </data>
+  <data name="StoppedPlayingOpenTournaments" xml:space="preserve">
+    <value>[Saucy] 已停止参加公开赛。</value>
+  </data>
+  <data name="PlayingTheBattlehallCup" xml:space="preserve">
+    <value>[Saucy] 开始参加幻卡对战室大赛，直到场次用完。</value>
+  </data>
+  <data name="BattlehallCupStoppedXPlayedXWonXPoints" xml:space="preserve">
+    <value>[Saucy] 幻卡对战室大赛已停止：共 {0} 场，胜 {1} 场，本次 {2} 分。</value>
+  </data>
+  <data name="YouAreStillOnTheMatchingList" xml:space="preserve">
+    <value>[Saucy] 你仍在匹配名单中。请自行接受下一场对局，或离开幻卡对战室。</value>
+  </data>
+  <data name="TheBattlehallCupOnlyWorksOnYourHomeWorld" xml:space="preserve">
+    <value>[Saucy] 幻卡对战室大赛只能在原始服务器参加。</value>
+  </data>
+  <data name="ThereIsNoBattlehallCupRightNow" xml:space="preserve">
+    <value>[Saucy] 目前没有进行中的幻卡对战室大赛。</value>
+  </data>
+  <data name="CouldNotGetAnyFurtherInTheBattlehall" xml:space="preserve">
+    <value>[Saucy] 幻卡对战室大赛无法继续，正在停止。</value>
+  </data>
+  <data name="CardTourStartedXNPCsXNotUnlocked" xml:space="preserve">
+    <value>[Saucy] 集卡之旅已开始。有缺少卡片的NPC：{0}。尚无法对局：{1}。</value>
+  </data>
+  <data name="CardTourOverXNewCardsXMatches" xml:space="preserve">
+    <value>[Saucy] 集卡之旅已停止。新卡：{0}，对局：{1}。</value>
+  </data>
+  <data name="CardTourLeavesXForNowAfterXMatches" xml:space="preserve">
+    <value>[Saucy] 集卡之旅：暂时跳过 {0}（已对局：{1}）。</value>
+  </data>
+  <data name="CardTourSkipsTheBattlehallForNow" xml:space="preserve">
+    <value>[Saucy] 集卡之旅：无法进入幻卡对战室，暂时跳过那里的NPC。</value>
+  </data>
+  <data name="CardTourCannotPlayTheRemainingNPCs" xml:space="preserve">
+    <value>[Saucy] 集卡之旅：目前无法与仍有缺少卡片的NPC对局。</value>
+  </data>
+  <data name="CardTourOutOfMGP" xml:space="preserve">
+    <value>[Saucy] 集卡之旅：MGP不足，无法进行下一场对局。</value>
+  </data>
+  <data name="YouAlreadyHaveEveryCardFromNPCs" xml:space="preserve">
+    <value>[Saucy] 你已拥有NPC能给的所有卡片。</value>
+  </data>
+  <data name="CouldNotReachTheTournamentRecordkeeper" xml:space="preserve">
+    <value>[Saucy] 无法与大赛负责人对话。</value>
+  </data>
+  <data name="CollectedTheBattlehallCupPrize" xml:space="preserve">
+    <value>[Saucy] 已领取幻卡对战室大赛的奖品。</value>
+  </data>
+  <data name="NoBattlehallCupPrizeToCollect" xml:space="preserve">
+    <value>[Saucy] 目前没有可领取的幻卡对战室大赛奖品。</value>
+  </data>
+  <data name="NoMoreNPCMatchesWhileWaiting" xml:space="preserve">
+    <value>[Saucy] 大赛对局没有等待与NPC的对局结束。本次运行不再与NPC对局。</value>
   </data>
 </root>

@@ -47,9 +47,6 @@
   <data name="ChocoboRacingFinishedXRacesTurningItOff" xml:space="preserve">
     <value>[Saucy] Chocobo-Rennen hat {0} Rennen beendet und wird ausgeschaltet.</value>
   </data>
-  <data name="ChocoboRacingNeedsTheseKeybindsWithoutAModifierKeyX" xml:space="preserve">
-    <value>[Saucy] Chocobo-Rennen braucht diese Tastenbelegungen ohne Zusatztaste: {0}.</value>
-  </data>
   <data name="ChocoboRacingNowRunsRacesWithRewards" xml:space="preserve">
     <value>[Saucy] Chocobo-Rennen fährt jetzt Rennen mit Belohnungen. Deine bisherige Strecke gab weder Routine noch MGP. Du kannst das auf der Seite „Chocobo-Rennen“ zurückstellen.</value>
   </data>
@@ -68,7 +65,6 @@
   <data name="GATERunnerStarted" xml:space="preserve"><value>[Saucy] GATE-Automatik gestartet.</value></data>
   <data name="GATERunnerStopped" xml:space="preserve"><value>[Saucy] GATE-Automatik gestoppt.</value></data>
   <data name="GATERunnerStoppedFinishingTheCurrentRoundFirst" xml:space="preserve"><value>[Saucy] GATE-Automatik gestoppt. Beende zuerst die aktuelle Runde.</value></data>
-  <data name="GATERunnerTimedOutDuringAGameStopping" xml:space="preserve"><value>[Saucy] Zeitüberschreitung während eines Spiels. GATE-Automatik wird gestoppt.</value></data>
   <data name="InstallOrUpdateMappingTheRealmToTravelToNPCsFromSaucy" xml:space="preserve"><value>[Saucy] Installiere oder aktualisiere MappingTheRealm, um NPCs von Saucy aus zu erreichen.</value></data>
   <data name="KeyboundBrawlerPlayedXMatchesAutoQueueDisabled" xml:space="preserve"><value>[Saucy] Tastenschläger: {0} Spiele absolviert. Automatische Anmeldung deaktiviert.</value></data>
   <data name="MappingTheRealmIsBusyTryAgainInAMoment" xml:space="preserve"><value>[Saucy] MappingTheRealm ist beschäftigt. Versuche es gleich erneut.</value></data>
@@ -77,7 +73,6 @@
   <data name="NavigationTimedOut" xml:space="preserve"><value>[Saucy] Zeitüberschreitung bei der Navigation.</value></data>
   <data name="QuestX" xml:space="preserve"><value>Auftrag Nr. {0}</value></data>
   <data name="SelectingFirstDeck" xml:space="preserve"><value>[Saucy] Erstes Deck wird gewählt...</value></data>
-  <data name="StartTheGATERunnerInTheGoldSaucerWithMappingTheRealmInstalle" xml:space="preserve"><value>[Saucy] Starte die GATE-Automatik im Gold Saucer mit installiertem MappingTheRealm.</value></data>
   <data name="StoppedAllNavigationAndAutomation" xml:space="preserve"><value>[Saucy] Navigation und Automatisierung vollständig gestoppt.</value></data>
   <data name="StoppedNavigationTravelAndTriadAutomation" xml:space="preserve"><value>[Saucy] Navigation, Reisen und Triple-Triad-Automatik gestoppt.</value></data>
   <data name="StoppingAfterTheFirstCardDrop" xml:space="preserve"><value>[Saucy] Stoppt nach dem ersten Kartenfund.</value></data>
@@ -142,5 +137,80 @@ Saucy kann dort keinen Weg finden – betrete ihn über die Inhaltssuche.</value
   </data>
   <data name="AutomaticBreedingStoppedFormMissing" xml:space="preserve">
     <value>[Saucy] Die automatische Zucht wurde angehalten: In deinem Inventar sind keine Papiere eines Chocobos im Ruhestand oder eines Jung-Chocobos. Saucy fängt nicht von selbst neu an.</value>
+  </data>
+  <data name="OpenTournamentSignUpIsOpenGoingThereAfterTheCurrentRound" xml:space="preserve">
+    <value>[Saucy] Die Anmeldung zum Manderville-Turnier ist offen. Es geht nach der aktuellen Runde dorthin.</value>
+  </data>
+  <data name="CouldNotPlayTheOpenTournamentTryingTheNextOne" xml:space="preserve">
+    <value>[Saucy] Dieses Manderville-Turnier konnte nicht gespielt werden. Das nächste wird versucht.</value>
+  </data>
+  <data name="OpenTournamentFinishedInPlaceXWithXPoints" xml:space="preserve">
+    <value>[Saucy] Manderville-Turnier beendet: Platz {0} mit {1} Punkten.</value>
+  </data>
+  <data name="TheGATERunnerNeedsMappingTheRealm" xml:space="preserve">
+    <value>[Saucy] Die GATE-Automatik benötigt MappingTheRealm.</value>
+  </data>
+  <data name="XDoesNotWorkRightNowTryingItAgainInYMinutes" xml:space="preserve">
+    <value>[Saucy] {0} klappt gerade nicht. Spiele etwas anderes und versuche es in {1} Minuten erneut.</value>
+  </data>
+  <data name="XIsSkippedWhileAutomaticBreedingRuns" xml:space="preserve">
+    <value>[Saucy] {0} wird übersprungen, solange die automatische Zucht läuft.</value>
+  </data>
+  <data name="PlayingOpenTournamentsUntilYouStop" xml:space="preserve">
+    <value>[Saucy] Spiele Manderville-Turniere, bis du es beendest.</value>
+  </data>
+  <data name="StoppedPlayingOpenTournaments" xml:space="preserve">
+    <value>[Saucy] Keine weiteren Manderville-Turniere.</value>
+  </data>
+  <data name="PlayingTheBattlehallCup" xml:space="preserve">
+    <value>[Saucy] Spiele das Weltensalon-Turnier, bis deine Partien aufgebraucht sind.</value>
+  </data>
+  <data name="BattlehallCupStoppedXPlayedXWonXPoints" xml:space="preserve">
+    <value>[Saucy] Weltensalon-Turnier beendet: {0} gespielt, {1} gewonnen, {2} Punkte diesmal.</value>
+  </data>
+  <data name="YouAreStillOnTheMatchingList" xml:space="preserve">
+    <value>[Saucy] Du stehst noch auf der Liste für die Gegnersuche. Nimm die nächste Partie selbst an oder verlasse den Weltensalon.</value>
+  </data>
+  <data name="TheBattlehallCupOnlyWorksOnYourHomeWorld" xml:space="preserve">
+    <value>[Saucy] Das Weltensalon-Turnier geht nur auf deiner Stammwelt.</value>
+  </data>
+  <data name="ThereIsNoBattlehallCupRightNow" xml:space="preserve">
+    <value>[Saucy] Zurzeit läuft kein Weltensalon-Turnier.</value>
+  </data>
+  <data name="CouldNotGetAnyFurtherInTheBattlehall" xml:space="preserve">
+    <value>[Saucy] Beim Weltensalon-Turnier ging es nicht weiter, wird beendet.</value>
+  </data>
+  <data name="CardTourStartedXNPCsXNotUnlocked" xml:space="preserve">
+    <value>[Saucy] Kartentour gestartet. NPCs mit fehlenden Karten: {0}. Noch nicht spielbar: {1}.</value>
+  </data>
+  <data name="CardTourOverXNewCardsXMatches" xml:space="preserve">
+    <value>[Saucy] Kartentour beendet. Neue Karten: {0}, Partien: {1}.</value>
+  </data>
+  <data name="CardTourLeavesXForNowAfterXMatches" xml:space="preserve">
+    <value>[Saucy] Kartentour: {0} wird vorerst übersprungen (gespielte Partien: {1}).</value>
+  </data>
+  <data name="CardTourSkipsTheBattlehallForNow" xml:space="preserve">
+    <value>[Saucy] Kartentour: Der Weltensalon konnte nicht betreten werden, seine NPCs werden vorerst übersprungen.</value>
+  </data>
+  <data name="CardTourCannotPlayTheRemainingNPCs" xml:space="preserve">
+    <value>[Saucy] Kartentour: Gegen die NPCs mit den restlichen fehlenden Karten kann gerade nicht gespielt werden.</value>
+  </data>
+  <data name="CardTourOutOfMGP" xml:space="preserve">
+    <value>[Saucy] Kartentour: Nicht genug MGP für die nächste Partie.</value>
+  </data>
+  <data name="YouAlreadyHaveEveryCardFromNPCs" xml:space="preserve">
+    <value>[Saucy] Du hast alle Karten, die man von NPCs bekommen kann.</value>
+  </data>
+  <data name="CouldNotReachTheTournamentRecordkeeper" xml:space="preserve">
+    <value>[Saucy] Das Gespräch mit der Turnierleitung hat nicht geklappt.</value>
+  </data>
+  <data name="CollectedTheBattlehallCupPrize" xml:space="preserve">
+    <value>[Saucy] Dein Preis für das Weltensalon-Turnier wurde abgeholt.</value>
+  </data>
+  <data name="NoBattlehallCupPrizeToCollect" xml:space="preserve">
+    <value>[Saucy] Zurzeit gibt es keinen Preis vom Weltensalon-Turnier abzuholen.</value>
+  </data>
+  <data name="NoMoreNPCMatchesWhileWaiting" xml:space="preserve">
+    <value>[Saucy] Die Turnierpartie hat nicht auf die NPC-Partie gewartet. In diesem Durchlauf gibt es keine NPC-Partien mehr.</value>
   </data>
 </root>
