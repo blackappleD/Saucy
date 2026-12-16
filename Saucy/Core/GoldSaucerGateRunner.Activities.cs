@@ -2,7 +2,7 @@ using Dalamud.Game.ClientState.Conditions;
 using Saucy.Cactpot;
 using Saucy.ChocoboBreeding;
 using Saucy.ChocoboRacing;
-using Saucy.CuffACur;
+using Saucy.Arcade;
 using Saucy.Framework;
 using Saucy.JumboCactpot;
 using Saucy.IPC;
@@ -23,6 +23,9 @@ internal static unsafe partial class GoldSaucerGateRunner
     private static readonly Vector3 CuffPosition = new(27.477905f, -5f, -49.841244f);
     private static readonly Vector3 LimbPosition = new(26.67197f, 0.009055138f, 22.626127f);
     private static readonly Vector3 MinerPosition = new(32.80517f, 0.1999006f, 9.413593f);
+    private static readonly Vector3 StrikerPosition = new(24.34f, 4.92f, 102.54f);
+    private static readonly Vector3 TossPosition = new(43.49f, 5.19f, 17.05f);
+    private static readonly Vector3 PawPosition = new(112.21f, -5f, -57.23f);
 
     private static BetweenGatesEntry? current;
     private static BetweenGatesEntry? candidate;
@@ -72,6 +75,18 @@ internal static unsafe partial class GoldSaucerGateRunner
                 StartMachine(entry, ArcadeMachineBaseIds.Miner, ChocoboSquareTerritoryId, MinerPosition);
                 return;
 
+            case BetweenGatesActivity.CrystalTowerStriker:
+                StartMachine(entry, ArcadeMachineBaseIds.CrystalTowerStriker, SaucerTerritoryId, StrikerPosition);
+                return;
+
+            case BetweenGatesActivity.MonsterToss:
+                StartMachine(entry, ArcadeMachineBaseIds.MonsterToss, SaucerTerritoryId, TossPosition);
+                return;
+
+            case BetweenGatesActivity.MooglesPaw:
+                StartMachine(entry, ArcadeMachineBaseIds.MooglesPaw, SaucerTerritoryId, PawPosition);
+                return;
+
             case BetweenGatesActivity.ChocoboRacing:
                 RaceChocobo.RequestOnce();
                 if (RaceChocobo.Progress.Rank > 0)
@@ -96,7 +111,7 @@ internal static unsafe partial class GoldSaucerGateRunner
                 return;
 
             case BetweenGatesActivity.Mahjong:
-                if (!MahjongSources.TablePositions.TryGetValue(C.Mahjong.Source, out var table) ||
+                if (!MahjongSources.IsTable(C.Mahjong.Source) ||
                     (Svc.ClientState.TerritoryType == SaucerTerritoryId && ObjectHelper.FindNearestByBaseId(C.Mahjong.Source) != null))
                 {
                     StopRoute();
@@ -107,7 +122,7 @@ internal static unsafe partial class GoldSaucerGateRunner
                 }
                 else
                 {
-                    TravelTo(SaucerTerritoryId, table, C.Mahjong.Source, 3f);
+                    TravelTo(SaucerTerritoryId, LayoutPositions.Get(SaucerTerritoryId, C.Mahjong.Source), C.Mahjong.Source, 3f);
                 }
 
                 return;
@@ -313,6 +328,11 @@ internal static unsafe partial class GoldSaucerGateRunner
         {
             isEnding = true;
             endingSinceUtc = DateTime.UtcNow;
+            // Without it a machine like Out on a Limb starts round after round and the runner never leaves for the GATE.
+            if (BetweenGatesList.GetMachine(current.Game) is { } machine && IsRoundRunning())
+            {
+                ArcadeMachineSession.RequestShutdown(machine);
+            }
         }
 
         var waitingSinceUtc = endingSinceUtc > lastAliveUtc ? endingSinceUtc : lastAliveUtc;
@@ -359,7 +379,7 @@ internal static unsafe partial class GoldSaucerGateRunner
     }
 
     private static bool IsArcadeMinigameActive() =>
-        CuffACurAutomation.IsInActiveMinigame || P.LimbManager.IsInActiveMinigame || P.MinerManager.IsInActiveMinigame ||
+        Array.Exists(ArcadePlayer.All, static player => player.IsInActiveMinigame) || P.LimbManager.IsInActiveMinigame || P.MinerManager.IsInActiveMinigame ||
         ArcadeMachineGate.IsUsingMachine();
 
     private static bool IsRoundRunning() =>

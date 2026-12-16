@@ -212,4 +212,13 @@
   <data name="ChocoboBreeding" xml:space="preserve">
     <value>陆行鸟繁殖</value>
   </data>
+  <data name="CrystalTowerStriker" xml:space="preserve">
+    <value>强袭水晶塔</value>
+  </data>
+  <data name="MonsterToss" xml:space="preserve">
+    <value>怪物投篮</value>
+  </data>
+  <data name="TheMooglesPaw" xml:space="preserve">
+    <value>莫古抓娃娃</value>
+  </data>
 </root>

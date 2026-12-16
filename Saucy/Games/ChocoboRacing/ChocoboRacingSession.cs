@@ -14,6 +14,7 @@ using Saucy.Framework;
 using Saucy.KeyboundBrawler;
 using Saucy.Resources.Chat;
 using System;
+using System.Linq;
 using static ECommons.GenericHelpers;
 
 namespace Saucy.ChocoboRacing;
@@ -186,7 +187,7 @@ internal static unsafe class ChocoboRacingSession
             raceStarted = true;
             lastMgp = ChocoboRaceReader.GetMgp();
             progressBeforeRace = RaceChocobo.Progress;
-            ChocoboRaceCourse.Reset(); // the course and gates passed belong to the previous race until now
+            ChocoboRaceCourse.Reset();
         }
 
         if (raceStarted)
@@ -415,13 +416,9 @@ internal static unsafe class ChocoboRacingSession
     {
         void Disabled(string name) => DuoLog.Warning(Loc.Format(ChatStrings.DisabledXToEnableX, Loc.T(name), Loc.T(label)));
 
-        foreach (var (module, name) in new[]
-                 {
-                     (ModuleNames.CuffACur, ModuleDisplayNames.CuffACur),
-                     (ModuleNames.OutOnALimb, ModuleDisplayNames.OutOnALimb),
-                     (ModuleNames.FinerMiner, ModuleDisplayNames.FinerMiner),
-                     (ModuleNames.KeyboundBrawler, ModuleDisplayNames.KeyboundBrawler),
-                 })
+        foreach (var (module, name) in GoldSaucerArcadeMachineHelper.All
+                     .Select(static machine => (GoldSaucerArcadeMachineHelper.GetModuleName(machine), GoldSaucerArcadeMachineHelper.GetDisplayName(machine)))
+                     .Append((ModuleNames.KeyboundBrawler, ModuleDisplayNames.KeyboundBrawler)))
         {
             if (C.IsModuleEnabled(module))
             {

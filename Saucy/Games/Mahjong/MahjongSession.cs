@@ -10,6 +10,7 @@ using Saucy.IPC;
 using Saucy.KeyboundBrawler;
 using Saucy.Resources.Chat;
 using System;
+using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
 using static ECommons.GenericHelpers;
@@ -212,7 +213,7 @@ internal static unsafe class MahjongSession
         var table = ObjectHelper.FindNearestByBaseId(Cfg.Source);
         if (table == null)
         {
-            WalkToTable(MahjongSources.TablePositions[Cfg.Source]);
+            WalkToTable(LayoutPositions.Get(MahjongSources.GoldSaucerTerritory, Cfg.Source));
             return;
         }
 
@@ -263,7 +264,7 @@ internal static unsafe class MahjongSession
             return;
         }
 
-        WalkToTable(MahjongSources.TablePositions[Cfg.Source]);
+        WalkToTable(LayoutPositions.Get(MahjongSources.GoldSaucerTerritory, Cfg.Source));
     }
 
     private static void WalkToTable(Vector3 position)
@@ -341,13 +342,9 @@ internal static unsafe class MahjongSession
         var label = ModuleDisplayNames.Mahjong;
         void Disabled(string name) => DuoLog.Warning(Loc.Format(ChatStrings.DisabledXToEnableX, Loc.T(name), Loc.T(label)));
 
-        foreach (var (module, name) in new[]
-                 {
-                     (ModuleNames.CuffACur, ModuleDisplayNames.CuffACur),
-                     (ModuleNames.OutOnALimb, ModuleDisplayNames.OutOnALimb),
-                     (ModuleNames.FinerMiner, ModuleDisplayNames.FinerMiner),
-                     (ModuleNames.KeyboundBrawler, ModuleDisplayNames.KeyboundBrawler),
-                 })
+        foreach (var (module, name) in GoldSaucerArcadeMachineHelper.All
+                     .Select(static machine => (GoldSaucerArcadeMachineHelper.GetModuleName(machine), GoldSaucerArcadeMachineHelper.GetDisplayName(machine)))
+                     .Append((ModuleNames.KeyboundBrawler, ModuleDisplayNames.KeyboundBrawler)))
         {
             if (C.IsModuleEnabled(module))
             {
