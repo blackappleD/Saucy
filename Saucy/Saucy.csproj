@@ -8,7 +8,7 @@
             starting the fork revision at 2001 keeps this branch strictly above
             any upstream 2.2.3.x release and strictly below upstream 2.2.4.
         -->
-        <Version>2.2.3.2003</Version>
+        <Version>2.2.3.2004</Version>
     </PropertyGroup>
 
     <!--
