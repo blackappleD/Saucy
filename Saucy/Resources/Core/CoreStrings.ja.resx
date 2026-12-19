@@ -170,11 +170,11 @@
   <data name="Stats" xml:space="preserve">
     <value>統計</value>
   </data>
-  <data name="Status" xml:space="preserve">
-    <value>状態</value>
-  </data>
   <data name="StopAllAutomation" xml:space="preserve">
     <value>自動化をすべて停止</value>
+  </data>
+  <data name="SwitchedOn" xml:space="preserve">
+    <value>オン</value>
   </data>
   <data name="Timeline" xml:space="preserve">
     <value>タイムライン</value>
@@ -220,5 +220,8 @@
   </data>
   <data name="TheMooglesPaw" xml:space="preserve">
     <value>モーグリキャッチャー</value>
+  </data>
+  <data name="UseDalamudTheme" xml:space="preserve">
+    <value>Dalamudのテーマを使う</value>
   </data>
 </root>

@@ -597,7 +597,7 @@
     <value>Register {0} with the race chocobo trainer in Chocobo Square.</value>
   </data>
   <data name="YourFledglingIsReadyOnX" xml:space="preserve">
-    <value>Your fledgling is ready on {0}. Collect it from Katering at Bentbranch Meadows then.</value>
+    <value>Your fledgling is ready in {0}h {1}m ({2} at {3}). Collect it from Katering at Bentbranch Meadows then.</value>
   </data>
   <data name="CollectYourFledglingFromKatering" xml:space="preserve">
     <value>Collect your fledgling from Katering at Bentbranch Meadows.</value>
@@ -883,6 +883,12 @@
   </data>
   <data name="DiscardLeftoverPermissionsHelp" xml:space="preserve">
     <value>Happens after each cover. Your next chocobo is a higher grade and cannot use them, and they cannot be sold or traded. Grade 9 permissions are kept.</value>
+  </data>
+  <data name="NewChocoboName" xml:space="preserve">
+    <value>Name for new chocobos</value>
+  </data>
+  <data name="NewChocoboNameHelp" xml:space="preserve">
+    <value>The game only allows words from its own list. Every chocobo Saucy registers gets this name.</value>
   </data>
   <data name="SellingSpareTripleTriadCards" xml:space="preserve">
     <value>Selling spare Triple Triad cards</value>

@@ -1,5 +1,4 @@
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility.Raii;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using Lumina.Excel.Sheets;
@@ -7,6 +6,7 @@ using Saucy.ChocoboBreeding;
 using Saucy.ChocoboRacing;
 using Saucy.IPC;
 using Saucy.Resources.Games;
+using Saucy.Resources.Triad;
 using System;
 using System.Linq;
 using System.Numerics;
@@ -16,13 +16,14 @@ namespace Saucy;
 public unsafe partial class PluginUI
 {
     private const uint NoRaceChocoboText = 9399;
+    private static string nameSearch = string.Empty;
 
     private static string ChocoboDataMissingText =>
         RaceChocobo.CanRequest ? GamesStrings.ReadingYourChocobo : GamesStrings.YourChocoboCannotBeReadDuringADuty;
 
     private static void DrawChocoboBreedingPanel()
     {
-        RaceChocobo.RequestOnce();
+        RaceChocobo.RequestIfMissing();
         SaucyTheme.DrawCard(GamesStrings.NextStep, null, DrawBreedingSteps);
         SaucyTheme.DrawCard(GamesStrings.Options, null, DrawBreedingOptions);
         SaucyTheme.DrawCard(GamesStrings.YourChocobo, null, DrawRaceChocobo);
@@ -112,7 +113,7 @@ public unsafe partial class PluginUI
         }
 
         var (mgp, gil, manuals, feed) = BreedingRun.EstimateCosts();
-        ImGuiComponents.HelpMarker(
+        Widgets.HelpMarker(
             $"{GamesStrings.BreedToPedigree9AutomaticallyHelp}\n\n{Loc.Format(GamesStrings.BreedingRunCostsXMGPYGilZForManuals, mgp.ToString("N0"), gil.ToString("N0"), manuals.ToString("N0"))}" +
             (feed > 0 ? $"\n{Loc.Format(GamesStrings.FeedTrainingUpToXMGP, feed.ToString("N0"))}" : string.Empty));
     }
@@ -132,43 +133,42 @@ public unsafe partial class PluginUI
     private static void DrawBreedingOptions()
     {
         var retire = RaceCfg.RetireAutomatically;
-        if (ImGui.Checkbox($"{GamesStrings.AnswerTheRetiringQuestionsForMe}###SaucyRetireAutomatically", ref retire))
+        if (Widgets.SwitchRow(GamesStrings.AnswerTheRetiringQuestionsForMe, ref retire, GamesStrings.AnswerTheRetiringQuestionsForMeHelp))
         {
             RaceCfg.RetireAutomatically = retire;
             C.Save();
         }
 
-        ImGuiComponents.HelpMarker(GamesStrings.AnswerTheRetiringQuestionsForMeHelp);
         var permissions = RaceCfg.PermissionsPerPedigree;
-        ImGui.SetNextItemWidth(100f * ImGuiHelpers.GlobalScale);
-        if (ImGui.InputInt($"{GamesStrings.CoveringPermissionsToCompare}###SaucyPermissionsPerPedigree", ref permissions))
+        if (Widgets.NumberRow(GamesStrings.CoveringPermissionsToCompare, ref permissions, 1, 20, help: GamesStrings.CoveringPermissionsToCompareHelp))
         {
-            RaceCfg.PermissionsPerPedigree = Math.Clamp(permissions, 1, 20);
+            RaceCfg.PermissionsPerPedigree = permissions;
             C.Save();
         }
 
-        ImGui.SameLine();
-        ImGuiComponents.HelpMarker(GamesStrings.CoveringPermissionsToCompareHelp);
         var gates = RaceCfg.GatesWhileWaiting;
-        if (ImGui.Checkbox($"{GamesStrings.GatesWhileWaiting}###SaucyGatesWhileWaiting", ref gates))
+        if (Widgets.SwitchRow(GamesStrings.GatesWhileWaiting, ref gates, GamesStrings.GatesWhileWaitingHelp))
         {
             RaceCfg.GatesWhileWaiting = gates;
             C.Save();
         }
 
-        ImGuiComponents.HelpMarker(GamesStrings.GatesWhileWaitingHelp);
         var discard = RaceCfg.DiscardLeftoverPermissions;
-        if (ImGui.Checkbox($"{GamesStrings.DiscardLeftoverPermissions}###SaucyDiscardLeftoverPermissions", ref discard))
+        if (Widgets.SwitchRow(GamesStrings.DiscardLeftoverPermissions, ref discard, GamesStrings.DiscardLeftoverPermissionsHelp))
         {
             RaceCfg.DiscardLeftoverPermissions = discard;
             C.Save();
         }
 
-        ImGuiComponents.HelpMarker(GamesStrings.DiscardLeftoverPermissionsHelp);
+        if (C.ShowDebugUi)
+        {
+            DrawNewChocoboName();
+        }
+
         ImGui.TextUnformatted(GamesStrings.FeedTrainingAtPedigree9);
-        ImGuiComponents.HelpMarker(GamesStrings.FeedTrainingAtPedigree9Help);
+        Widgets.HelpMarker(GamesStrings.FeedTrainingAtPedigree9Help);
         var recommended = RaceCfg.TrainRecommendedStats;
-        if (ImGui.Checkbox($"{GamesStrings.RecommendedAllStatsEvenly}###SaucyTrainRecommended", ref recommended))
+        if (Widgets.SwitchRow(GamesStrings.RecommendedAllStatsEvenly, ref recommended))
         {
             RaceCfg.TrainRecommendedStats = recommended;
             C.Save();
@@ -178,7 +178,7 @@ public unsafe partial class PluginUI
         for (var stat = 0; stat < 5; stat++)
         {
             var train = RaceChocobo.TrainedStats.Contains(stat);
-            if (ImGui.Checkbox($"{StatName(stat)}###SaucyTrainStat{stat}", ref train))
+            if (Widgets.SwitchRow(StatName(stat), ref train))
             {
                 RaceCfg.TrainedStats.Remove(stat);
                 if (train)
@@ -189,6 +189,54 @@ public unsafe partial class PluginUI
                 C.Save();
             }
         }
+    }
+
+    private static void DrawNewChocoboName()
+    {
+        ImGui.TextUnformatted(GamesStrings.NewChocoboName);
+        Widgets.HelpMarker(GamesStrings.NewChocoboNameHelp);
+        if (DrawNameWord("First", RaceCfg.NameFirstWord, GamesStrings.Random) is { } first)
+        {
+            RaceCfg.NameFirstWord = first;
+            C.Save();
+        }
+
+        ImGui.SameLine();
+        using var disabled = ImRaii.Disabled(RaceCfg.NameFirstWord == 0);
+        if (DrawNameWord("Second", RaceCfg.NameSecondWord, TriadStrings.None) is { } second)
+        {
+            RaceCfg.NameSecondWord = second;
+            C.Save();
+        }
+    }
+
+    private static uint? DrawNameWord(string id, uint current, string emptyLabel)
+    {
+        ImGui.SetNextItemWidth(160 * ImGuiHelpers.GlobalScale);
+        using var combo = ImRaii.Combo($"###SaucyChocoboName{id}", current == 0 ? emptyLabel : NamingWindow.WordText(current));
+        if (!combo)
+        {
+            return null;
+        }
+
+        if (ImGui.IsWindowAppearing())
+        {
+            nameSearch = string.Empty;
+            ImGui.SetKeyboardFocusHere();
+        }
+
+        ImGui.SetNextItemWidth(-1);
+        ImGui.InputText($"###SaucyChocoboNameSearch{id}", ref nameSearch, 32);
+        uint? picked = ImGui.Selectable(emptyLabel, current == 0) ? 0 : null;
+        foreach (var (word, text) in NamingWindow.Words)
+        {
+            if (text.Contains(nameSearch, StringComparison.CurrentCultureIgnoreCase) && ImGui.Selectable($"{text}###{word}", word == current))
+            {
+                picked = word;
+            }
+        }
+
+        return picked;
     }
 
     private static void DrawRaceChocobo()
@@ -261,7 +309,7 @@ public unsafe partial class PluginUI
 
             if (form.SireStars is { } sire && form.DamStars is { } dam)
             {
-                ImGuiComponents.HelpMarker(string.Join('\n',
+                Widgets.HelpMarker(string.Join('\n',
                     Enumerable.Range(0, 5)
                         .Select(i => $"{StatName(i)}: ♂ {StarText(sire[i])}  ♀ {StarText(dam[i])}")
                         .Append($"{GamesStrings.Abilities}: {RaceChocobo.AbilityName(form.Ability)}")));

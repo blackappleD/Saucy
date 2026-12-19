@@ -26,6 +26,8 @@ internal static unsafe class RaceChocobo
 
     private static List<BreedingForm> forms = [];
 
+    private const string RequestThrottle = "Saucy.ChocoboBreeding.Request";
+
     private static RaceChocoboManager* Manager => RaceChocoboManager.Instance();
 
     private static Dictionary<uint, RacingChocoboItem> FormRows =>
@@ -133,10 +135,10 @@ internal static unsafe class RaceChocobo
     public static int BestPedigree =>
         GetOwn()?.Pedigree ?? GetForms().Where(form => form.Kind is FormKind.Retired or FormKind.Fledgling).Select(form => form.Pedigree).DefaultIfEmpty().Max();
 
-    public static void RequestOnce()
+    // Asking only once left the GATE runner stuck for good when the game's reply never came.
+    public static void RequestIfMissing()
     {
-        if (Manager != null && Manager->State == RaceChocoboManager.RaceChocoboState.Invalid && CanRequest &&
-            EzThrottler.Throttle("Saucy.ChocoboBreeding.Request", 10000))
+        if (!IsLoaded && EzThrottler.Check(RequestThrottle))
         {
             Request();
         }
@@ -146,6 +148,7 @@ internal static unsafe class RaceChocobo
     {
         if (Manager != null && CanRequest)
         {
+            EzThrottler.Throttle(RequestThrottle, 10000, true);
             Manager->RequestParameters();
         }
     }
@@ -160,7 +163,7 @@ internal static unsafe class RaceChocobo
     {
         BreedingStepKind.BuyFirstForm => Loc.Format(GamesStrings.BuyXFromTheFeathertrader, ItemName(FirstForm)),
         BreedingStepKind.Register => Loc.Format(GamesStrings.RegisterXWithTheRaceChocoboTrainer, ItemName(step.FormId)),
-        BreedingStepKind.Wait => Loc.Format(GamesStrings.YourFledglingIsReadyOnX, FormatDate(step.At)),
+        BreedingStepKind.Wait => DescribeWait(step.At),
         BreedingStepKind.Collect => GamesStrings.CollectYourFledglingFromKatering,
         BreedingStepKind.UnlockCovering => UnlockCoveringText,
         BreedingStepKind.BuyPermission => Loc.Format(GamesStrings.BuyXFromTheTackAndFeedTraderToBreedWithY,
@@ -198,6 +201,13 @@ internal static unsafe class RaceChocobo
         ability != 0 && Svc.Data.GetExcelSheet<ChocoboRaceAbility>().GetRowOrDefault(ability) is { } row ? row.Name.ToString() : "-";
 
     public static string FormatDate(DateTime date) => date.ToString("g", CultureInfo.CurrentCulture);
+
+    private static string DescribeWait(DateTime at)
+    {
+        var minutes = Math.Max(0, (int)Math.Ceiling((at - DateTime.Now).TotalMinutes));
+        return Loc.Format(GamesStrings.YourFledglingIsReadyOnX, minutes / 60, minutes % 60,
+            at.ToString("d", CultureInfo.CurrentCulture), at.ToString("t", CultureInfo.CurrentCulture));
+    }
 
     private static OwnChocobo? GetOwn()
     {

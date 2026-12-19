@@ -597,7 +597,7 @@
     <value>在陆行鸟广场的竞赛陆行鸟训练师处登记{0}。</value>
   </data>
   <data name="YourFledglingIsReadyOnX" xml:space="preserve">
-    <value>雏鸟将于 {0} 准备好，届时到弯枝牧场找 Katering 领取。</value>
+    <value>雏鸟将在 {0}小时{1}分钟后（{2} {3}）准备好，届时到弯枝牧场找 Katering 领取。</value>
   </data>
   <data name="CollectYourFledglingFromKatering" xml:space="preserve">
     <value>到弯枝牧场找 Katering 领取雏鸟。</value>
@@ -883,6 +883,12 @@
   </data>
   <data name="DiscardLeftoverPermissionsHelp" xml:space="preserve">
     <value>每次配种后进行。下一只陆行鸟等级更高，无法使用它们，且无法出售或交易。9级许可证会保留。</value>
+  </data>
+  <data name="NewChocoboName" xml:space="preserve">
+    <value>新陆行鸟的名字</value>
+  </data>
+  <data name="NewChocoboNameHelp" xml:space="preserve">
+    <value>只能使用游戏列表中的词。Saucy登记的每只陆行鸟都会使用这个名字。</value>
   </data>
   <data name="SellingSpareTripleTriadCards" xml:space="preserve">
     <value>正在出售多余的九宫幻卡卡牌</value>

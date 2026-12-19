@@ -4,11 +4,11 @@
         <Authors>Puni.sh, blackappleD</Authors>
         <!--
             Fork versioning: upstream's first three segments, then a four-digit
-            fork revision. Upstream uses the fourth segment itself (2.2.3.0), so
+            fork revision. Upstream uses the fourth segment itself (2.2.4.0), so
             starting the fork revision at 2001 keeps this branch strictly above
-            any upstream 2.2.3.x release and strictly below upstream 2.2.4.
+            any upstream 2.2.4.x release and strictly below upstream 2.2.5.
         -->
-        <Version>2.2.3.2004</Version>
+        <Version>2.2.4.2001</Version>
     </PropertyGroup>
 
     <!--
@@ -45,6 +45,10 @@
         <PackageReference Include="NAudio" Version="2.3.0"/>
         <ProjectReference Include="..\PunishLib\PunishLib\PunishLib.csproj"/>
         <PackageReference Update="DotNet.ReproducibleBuilds" Version="2.0.5" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Compile Include="..\Genesis\*.cs" LinkBase="Genesis" />
     </ItemGroup>
 
     <ItemGroup>

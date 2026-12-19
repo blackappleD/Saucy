@@ -534,7 +534,7 @@
     <value>Remettez « {0} » à la dresseuse du Square des chocobos pour l’enregistrer.</value>
   </data>
   <data name="YourFledglingIsReadyOnX" xml:space="preserve">
-    <value>Votre jeune chocobo sera prêt le {0}. Récupérez-le alors auprès de Katering au Ranch de Brancharquée.</value>
+    <value>Votre jeune chocobo sera prêt dans {0} h {1} min (le {2} à {3}). Récupérez-le alors auprès de Katering au Ranch de Brancharquée.</value>
   </data>
   <data name="CollectYourFledglingFromKatering" xml:space="preserve">
     <value>Récupérez votre jeune chocobo auprès de Katering au Ranch de Brancharquée.</value>
@@ -820,6 +820,12 @@
   </data>
   <data name="DiscardLeftoverPermissionsHelp" xml:space="preserve">
     <value>Après chaque saillie. Votre prochain chocobo est d’un grade supérieur et ne peut pas les utiliser, et ils ne se vendent ni ne s’échangent. Les permis de grade 9 sont conservés.</value>
+  </data>
+  <data name="NewChocoboName" xml:space="preserve">
+    <value>Nom des nouveaux chocobos</value>
+  </data>
+  <data name="NewChocoboNameHelp" xml:space="preserve">
+    <value>Le jeu n’accepte que les mots de sa propre liste. Chaque chocobo enregistré par Saucy reçoit ce nom.</value>
   </data>
   <data name="SellingSpareTripleTriadCards" xml:space="preserve">
     <value>Vente des cartes de Triple Triade en trop</value>
