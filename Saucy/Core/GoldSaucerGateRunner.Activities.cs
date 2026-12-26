@@ -122,7 +122,7 @@ internal static unsafe partial class GoldSaucerGateRunner
                 }
                 else
                 {
-                    TravelTo(SaucerTerritoryId, LayoutPositions.Get(SaucerTerritoryId, C.Mahjong.Source), C.Mahjong.Source, 3f);
+                    TravelTo(SaucerTerritoryId, LayoutPositions.Get(SaucerTerritoryId, C.Mahjong.Source), C.Mahjong.Source);
                 }
 
                 return;
@@ -158,7 +158,7 @@ internal static unsafe partial class GoldSaucerGateRunner
     {
         if (!IsMachineUsable(baseIds))
         {
-            TravelTo(territoryId, position, baseIds[0], 1f);
+            TravelTo(territoryId, position, baseIds[0]);
             return;
         }
 
@@ -235,8 +235,7 @@ internal static unsafe partial class GoldSaucerGateRunner
         }
         else
         {
-            TravelTo(SaucerTerritoryId, MiniCactpotErrand.BrokerPosition, CactpotNpcs.MiniBrokerBaseId,
-                MiniCactpotErrand.BrokerRange);
+            TravelTo(SaucerTerritoryId, MiniCactpotErrand.BrokerPosition, CactpotNpcs.MiniBrokerBaseId);
         }
     }
 
@@ -282,7 +281,7 @@ internal static unsafe partial class GoldSaucerGateRunner
         }
         else if (Svc.Condition[ConditionFlag.InDutyQueue] || Svc.Condition[ConditionFlag.WaitingForDutyFinder] ||
                  ChocoboRacingSession.IsInRace || MahjongSession.IsInMatch || TriadUiState.IsBoardVisible() ||
-                 (!isEnding && OwnsBreeding && StableErrand.IsRunning) ||
+                 (!isEnding && ((OwnsBreeding && StableErrand.IsRunning) || MappingTheRealm.IsWaitingForMap())) ||
                  (BetweenGatesList.GetMachine(current.Game) is { } machine && GoldSaucerArcadeFakeBreak.IsActive(machine)))
         {
             lastAliveUtc = DateTime.UtcNow;

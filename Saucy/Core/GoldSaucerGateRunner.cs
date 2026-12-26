@@ -21,6 +21,7 @@ internal static unsafe partial class GoldSaucerGateRunner
     private const int GateBeforeTournamentSeconds = 600; // longest GATE play time plus the walk back
     private const int BellTripMinSeconds = 600;
     private const int CardTripMinSeconds = 180;
+    private const int TravelMinutes = 2;
     private const int MaxFailedRoutes = 4;
     private const int SlotsAhead = 6;
     private const int PlayingSettleSeconds = 5;
@@ -137,6 +138,7 @@ internal static unsafe partial class GoldSaucerGateRunner
         handledTournamentSlot = -1;
         isTournamentNext = false;
         skipNoticeSlot = -1;
+        vipCardPausedUntilUtc = default;
         BetweenGatesList.Reset();
         characterId = Svc.PlayerState.ContentId;
         awaySinceUtc = DateTime.UtcNow - AwayDelay;
@@ -231,6 +233,11 @@ internal static unsafe partial class GoldSaucerGateRunner
             return;
         }
 
+        if (phase == Phase.Travel && MappingTheRealm.IsWaitingForMap())
+        {
+            deadlineUtc = now.AddMinutes(TravelMinutes);
+        }
+
         if (now >= deadlineUtc && phase != Phase.Resume)
         {
             GiveUpPhase(now);
@@ -258,6 +265,10 @@ internal static unsafe partial class GoldSaucerGateRunner
                 phase = Phase.Waiting;
                 return;
 
+            case Phase.VipCard:
+                TickVipCard(now);
+                return;
+
             case Phase.Preparing:
                 if (!TryEndActivity())
                 {
@@ -274,7 +285,7 @@ internal static unsafe partial class GoldSaucerGateRunner
                     return;
                 }
 
-                deadlineUtc = now.AddMinutes(2);
+                deadlineUtc = now.AddMinutes(TravelMinutes);
                 phase = Phase.Travel;
                 goto case Phase.Travel;
 
@@ -293,6 +304,7 @@ internal static unsafe partial class GoldSaucerGateRunner
             case Phase.Joining:
                 if (GateDirector.IsPlayerOnStage() || Svc.Condition[ConditionFlag.BoundByDuty95])
                 {
+                    StopRoute();
                     phase = Phase.Playing;
                     enteredGateUtc = now;
                     deadlineUtc = now.AddMinutes(13);
@@ -355,6 +367,10 @@ internal static unsafe partial class GoldSaucerGateRunner
             case Phase.Cards:
                 TriadSpareCards.Stop();
                 phase = Phase.Waiting;
+                return;
+
+            case Phase.VipCard:
+                GiveUpVipCard(now);
                 return;
 
             case Phase.Tournament:
@@ -433,6 +449,21 @@ internal static unsafe partial class GoldSaucerGateRunner
             Svc.Chat.Print(Loc.Format(ChatStrings.SkippingTheXGATEX, open.Name.Localized, reason));
         }
 
+        if (ShouldUseVipCard())
+        {
+            if (!TryEndActivity())
+            {
+                return;
+            }
+
+            StopRoute();
+            phase = Phase.VipCard;
+            vipCardSinceUtc = now;
+            vipCardsBefore = CountVipCards();
+            deadlineUtc = now.AddSeconds(VipCardSeconds);
+            return;
+        }
+
         if (SecondsToNextSlot() >= CardTripMinSeconds && TriadSpareCards.ShouldVisitTrader)
         {
             if (!TryEndActivity())
@@ -508,8 +539,10 @@ internal static unsafe partial class GoldSaucerGateRunner
     public static bool MayQueue(string moduleName) =>
         !Owns(moduleName) ||
         (phase == Phase.Waiting &&
+         !StopAfterCurrent &&
          !AutoRetainerPause.IsBlocking &&
          !ShouldVisitBell() &&
+         !ShouldUseVipCard() &&
          !BetweenGatesList.IsWaitingForRank(current!) &&
          BetweenGatesList.Choose(SecondsToNextEvent(), current) == current);
 
@@ -611,7 +644,12 @@ internal static unsafe partial class GoldSaucerGateRunner
             ? !Svc.Condition[ConditionFlag.BoundByDuty95]
             : !GateDirector.IsPlayerOnStage();
 
-    private static bool IsSupported(Module.GateType type) => !tournamentsOnly && type switch
+    public static bool CanEverPlay(Module.GateType type) =>
+        type is Module.GateType.AirForceOne or Module.GateType.SliceIsRight or Module.GateType.AnyWayTheWindBlows;
+
+    private static bool IsSupported(Module.GateType type) => !tournamentsOnly && IsChosen(type);
+
+    public static bool IsChosen(Module.GateType type) => type switch
     {
         Module.GateType.AirForceOne => C.IsModuleEnabled(ModuleNames.AirForceOne),
         Module.GateType.SliceIsRight => C.IsModuleEnabled(ModuleNames.SliceIsRight) && BossMod.IsInstalled &&
@@ -673,11 +711,7 @@ internal static unsafe partial class GoldSaucerGateRunner
 
         if (!ObjectHelper.IsInInteractRange(npc))
         {
-            if (TravelTo(SaucerTerritoryId, npc.Position, npc.BaseId, PersonalSpace.WaitRange) && !Vnavmesh.IsMoving())
-            {
-                Vnavmesh.TryPathfindAndMoveCloseTo(npc.Position, false, 2f);
-            }
-
+            TravelTo(SaucerTerritoryId, npc.Position, npc.BaseId);
             return;
         }
 
@@ -714,7 +748,7 @@ internal static unsafe partial class GoldSaucerGateRunner
     private static bool TravelToEventSquare() =>
         TravelTo(SaucerTerritoryId, EventSquareNpcPosition, EventSquareNpcBaseId, PersonalSpace.WaitRange);
 
-    private static bool TravelTo(uint territoryId, Vector3 position, uint baseId, float range)
+    private static bool TravelTo(uint territoryId, Vector3 position, uint baseId, float range = 0f)
     {
         var key = $"{territoryId}:{baseId}";
         if (route != null && routeKey == key)
@@ -738,7 +772,7 @@ internal static unsafe partial class GoldSaucerGateRunner
             failedRoutes = 0;
         }
 
-        if (Svc.ClientState.TerritoryType == territoryId && Vnavmesh.IsWithinHorizontalRange(position, range))
+        if (Svc.ClientState.TerritoryType == territoryId && ObjectHelper.IsWithinHorizontalRange(position, range))
         {
             return true;
         }
@@ -749,7 +783,10 @@ internal static unsafe partial class GoldSaucerGateRunner
         }
 
         routeKey = key;
-        route = MappingTheRealm.PathToInteractable(territoryId, position, baseId, range);
+        // GATE NPCs aren't loaded between GATEs, and a route to a missing NPC fails on arrival.
+        route = range > 0f
+            ? MappingTheRealm.PathToArea(territoryId, position, range)
+            : MappingTheRealm.PathToInteractable(territoryId, position, baseId);
         return false;
     }
 
@@ -784,6 +821,7 @@ internal static unsafe partial class GoldSaucerGateRunner
         Waiting,
         Bell,
         Cards,
+        VipCard,
         Preparing,
         Travel,
         Joining,

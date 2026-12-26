@@ -40,6 +40,10 @@ internal static unsafe partial class TriadBattlehallCup
     private const int ResultPointsValueIndex = 8;
     private const int ResultMatchesValueIndex = 14;
 
+    // shortcut: from the one cup seen (2026-12-08 to 12-15), a cup the game moves needs a new start here.
+    private const long KnownStartSeconds = 1796716800;
+    private const long WeekSeconds = 604800;
+
     private const string ThrottleKey = "Saucy.BattlehallCup";
     private const int ClickMs = 1000;
     private const int EnterMinutes = 5;
@@ -83,6 +87,12 @@ internal static unsafe partial class TriadBattlehallCup
         ? Loc.Format(GamesStrings.CupProgressXPlayedXWonXPointsXLeft, played, won, points, left)
         : string.Empty;
 
+    public static (bool IsHeld, long ChangesAt) GetSchedule(long now)
+    {
+        var week = (now - KnownStartSeconds) / WeekSeconds;
+        return (week % 2 == 0, KnownStartSeconds + (week + 1) * WeekSeconds);
+    }
+
     private static bool IsOnMatchingList => Svc.Condition[ConditionFlag.RegisteringForTripleTriadMatch];
 
     public static void Start()
@@ -95,6 +105,12 @@ internal static unsafe partial class TriadBattlehallCup
         if (Svc.PlayerState.CurrentWorld.RowId != Svc.PlayerState.HomeWorld.RowId)
         {
             Svc.Chat.PrintError(ChatStrings.TheBattlehallCupOnlyWorksOnYourHomeWorld);
+            return;
+        }
+
+        if (!MappingTheRealm.IsInstalled)
+        {
+            Svc.Chat.PrintError(ChatStrings.InstallOrUpdateMappingTheRealmToTravelToNPCsFromSaucy);
             return;
         }
 
@@ -138,11 +154,7 @@ internal static unsafe partial class TriadBattlehallCup
         }
 
         IsRunning = false;
-        if (TriadBattlehallDoor.IsInside)
-        {
-            Vnavmesh.StopPath();
-        }
-
+        TriadBattlehallDoor.StopWalk();
         TriadRunSession.StopAllAutomation(announce: false);
         (C.TriadRunMode, C.OnlyUnobtainedCards) = savedSettings;
         Svc.Chat.Print(Loc.Format(ChatStrings.BattlehallCupStoppedXPlayedXWonXPoints, played, won, points));
@@ -175,6 +187,11 @@ internal static unsafe partial class TriadBattlehallCup
         else
         {
             TickOutside();
+        }
+
+        if (step == Step.Entering && MappingTheRealm.IsWaitingForMap())
+        {
+            SetStep(Step.Entering, EnterMinutes);
         }
 
         if (IsRunning && DateTime.UtcNow > deadlineUtc)
@@ -451,7 +468,7 @@ internal static unsafe partial class TriadBattlehallCup
             : null;
 
     private static IGameObject? FindNearestAssistant() =>
-        AssistantBaseIds.Select(id => ObjectHelper.FindNearestByBaseId(id)).OfType<IGameObject>().MinBy(assistant => Player.DistanceTo(assistant));
+        AssistantBaseIds.Select(id => ObjectHelper.FindNearestByBaseId(id)).OfType<IGameObject>().MinBy(Player.DistanceTo);
 
     public static bool IsCupQuestion(AddonSelectYesno* yesno, uint row) => IsQuestion(yesno, CupSheet, row);
 

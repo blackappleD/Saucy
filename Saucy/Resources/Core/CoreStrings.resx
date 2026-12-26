@@ -113,9 +113,6 @@
   <data name="MiniCactpot" xml:space="preserve">
     <value>Mini-Cactpot</value>
   </data>
-  <data name="Minigames" xml:space="preserve">
-    <value>Minigames</value>
-  </data>
   <data name="NoActiveGateDirector" xml:space="preserve">
     <value>No active gate director.</value>
   </data>
@@ -173,9 +170,6 @@
   <data name="StopAllAutomation" xml:space="preserve">
     <value>Stop all automation</value>
   </data>
-  <data name="SwitchedOn" xml:space="preserve">
-    <value>Switched on</value>
-  </data>
   <data name="Timeline" xml:space="preserve">
     <value>Timeline</value>
   </data>
@@ -221,7 +215,55 @@
   <data name="TheMooglesPaw" xml:space="preserve">
     <value>The Moogle's Paw</value>
   </data>
-  <data name="UseDalamudTheme" xml:space="preserve">
-    <value>Use Dalamud theme</value>
+  <data name="PreparingTheZoneMapX" xml:space="preserve">
+    <value>MappingTheRealm is preparing this zone’s map: {0}%</value>
+  </data>
+  <data name="ThemeTooltip" xml:space="preserve">
+    <value>{0} theme</value>
+  </data>
+  <data name="DalamudThemeTooltip" xml:space="preserve">
+    <value>Dalamud theme: the colors you set in Dalamud</value>
+  </data>
+  <data name="GATESchedule" xml:space="preserve">
+    <value>GATE schedule</value>
+  </data>
+  <data name="StartGATERunner" xml:space="preserve">
+    <value>Start GATE runner</value>
+  </data>
+  <data name="StopGATERunner" xml:space="preserve">
+    <value>Stop GATE runner</value>
+  </data>
+  <data name="PlaysIt" xml:space="preserve">
+    <value>Plays it</value>
+  </data>
+  <data name="Skipped" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
+  <data name="NotSupported" xml:space="preserve">
+    <value>Not supported</value>
+  </data>
+  <data name="NeedsBossMod" xml:space="preserve">
+    <value>Needs Boss Mod</value>
+  </data>
+  <data name="Minigames" xml:space="preserve">
+    <value>Minigames</value>
+  </data>
+  <data name="ClickToSeeTheCostsAndStart" xml:space="preserve">
+    <value>Click to see the costs and start</value>
+  </data>
+  <data name="WinYourMissingCardsFromNPCsEverywhere" xml:space="preserve">
+    <value>win your missing cards from NPCs everywhere</value>
+  </data>
+  <data name="PlayTournamentsWhileSignUpIsOpen" xml:space="preserve">
+    <value>play tournaments while sign-up is open</value>
+  </data>
+  <data name="SignUpAndPlayAllYourCupMatches" xml:space="preserve">
+    <value>sign up and play all your cup matches</value>
+  </data>
+  <data name="GATEScheduleHelp" xml:space="preserve">
+    <value>Left-click a GATE to play or skip it every time it comes up. Right-click opens its page.</value>
+  </data>
+  <data name="MinigamesHelp" xml:space="preserve">
+    <value>Left-click turns a game on or off. Right-click opens its page.</value>
   </data>
 </root>

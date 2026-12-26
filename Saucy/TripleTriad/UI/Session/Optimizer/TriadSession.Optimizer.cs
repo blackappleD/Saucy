@@ -261,24 +261,13 @@ public partial class TriadSession
 
     private void FlushDeferredOptimizerProfileWrite()
     {
-        TriadDeck? deck;
-        float? estWinChance;
         lock (_preGameLock)
         {
-            deck = _deferredPostMatchOptimizedDeck;
-            estWinChance = _deferredPostMatchEstWinChance;
-            _deferredPostMatchOptimizedDeck = null;
-            _deferredPostMatchEstWinChance = null;
-        }
-
-        if (deck == null)
-        {
-            return;
-        }
-
-        lock (_preGameLock)
-        {
-            ApplyOptimizedDeckToProfileLocked(deck, estWinChance);
+            if (_deferredPostMatchResult is { Deck: { } deck } result)
+            {
+                _deferredPostMatchResult = null;
+                ApplyOptimizedDeckToProfileLocked(deck, result);
+            }
         }
     }
 
@@ -286,22 +275,22 @@ public partial class TriadSession
         TriadDeckOptimizerJobs.UpdatePause(
             moveCalc is { IsCompleted: false } ||
             _pauseOptimizerForActiveTriad ||
-            _pauseOptimizerForNavmesh ||
+            _pauseOptimizerForNavigation ||
             _pauseOptimizerForQuestionable);
 
     public void SyncDeckOptimizerBackgroundPause()
     {
-        var pauseForNavmesh = Vnavmesh.ShouldDeferDeckOptimizerWork();
+        var pauseForNavigation = MappingTheRealm.ShouldDeferDeckOptimizerWork();
         var pauseForQuestionable = C.PauseOptimizedDeckBuildWhileQuestionable && Questionable.IsQuestingNow();
         lock (_preGameLock)
         {
-            if (_pauseOptimizerForNavmesh == pauseForNavmesh &&
+            if (_pauseOptimizerForNavigation == pauseForNavigation &&
                 _pauseOptimizerForQuestionable == pauseForQuestionable)
             {
                 return;
             }
 
-            _pauseOptimizerForNavmesh = pauseForNavmesh;
+            _pauseOptimizerForNavigation = pauseForNavigation;
             _pauseOptimizerForQuestionable = pauseForQuestionable;
             UpdateDeckOptimizerPause();
         }
@@ -310,10 +299,10 @@ public partial class TriadSession
     private bool IsDeckOptimizerBlockingLocked() =>
         OptimizerInProgress && !HasOptimizedDeckApplied && !_optimizerTimedOut;
 
-    private bool IsDeckOptimizerBlockedByNavmesh() =>
+    private bool IsDeckOptimizerBlockedByNavigation() =>
         ShouldBuildOptimizedDeck() &&
         !HasOptimizedDeckApplied &&
-        Vnavmesh.ShouldDeferDeckOptimizerWork();
+        MappingTheRealm.ShouldDeferDeckOptimizerWork();
 
     private static void PrintOptimizerChat(LocText message, bool force = false)
     {

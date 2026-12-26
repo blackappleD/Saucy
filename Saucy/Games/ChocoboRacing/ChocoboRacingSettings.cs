@@ -27,6 +27,7 @@ public class ChocoboRacingSettings
     public int PermissionsPerPedigree { get; set; } = 10;
     public bool GatesWhileWaiting { get; set; } = true;
     public bool DiscardLeftoverPermissions { get; set; }
+    public bool DiscardOldFormsWhenDone { get; set; }
     public uint NameFirstWord { get; set; }
     public uint NameSecondWord { get; set; }
     public bool TrainRecommendedStats { get; set; }
@@ -42,5 +43,6 @@ public class ChocoboRacingSettings
     public List<uint> ExcludedItems { get; set; } = [];
     public bool UseAbilities { get; set; } = true;
     public List<uint> ExcludedAbilities { get; set; } = [];
+    public bool SuperSprintAtStart { get; set; }
     public bool ShowSteeringOverlay { get; set; }
 }

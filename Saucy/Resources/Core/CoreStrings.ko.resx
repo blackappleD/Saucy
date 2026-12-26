@@ -114,9 +114,6 @@
   <data name="MiniCactpot" xml:space="preserve">
     <value>미니 카택팟</value>
   </data>
-  <data name="Minigames" xml:space="preserve">
-    <value>미니게임</value>
-  </data>
   <data name="NoActiveGateDirector" xml:space="preserve">
     <value>활성화된 GATE 디렉터가 없습니다.</value>
   </data>
@@ -174,9 +171,6 @@
   <data name="StopAllAutomation" xml:space="preserve">
     <value>모든 자동화 중지</value>
   </data>
-  <data name="SwitchedOn" xml:space="preserve">
-    <value>켜짐</value>
-  </data>
   <data name="Timeline" xml:space="preserve">
     <value>타임라인</value>
   </data>
@@ -222,7 +216,55 @@
   <data name="TheMooglesPaw" xml:space="preserve">
     <value>모그리 캐처</value>
   </data>
-  <data name="UseDalamudTheme" xml:space="preserve">
-    <value>Dalamud 테마 사용</value>
+  <data name="PreparingTheZoneMapX" xml:space="preserve">
+    <value>MappingTheRealm이 이 지역의 지도를 준비하는 중: {0}%</value>
+  </data>
+  <data name="ThemeTooltip" xml:space="preserve">
+    <value>{0} 테마</value>
+  </data>
+  <data name="DalamudThemeTooltip" xml:space="preserve">
+    <value>Dalamud 테마: Dalamud에서 설정한 색상</value>
+  </data>
+  <data name="GATESchedule" xml:space="preserve">
+    <value>GATE 일정</value>
+  </data>
+  <data name="StartGATERunner" xml:space="preserve">
+    <value>GATE 실행 시작</value>
+  </data>
+  <data name="StopGATERunner" xml:space="preserve">
+    <value>GATE 실행 중지</value>
+  </data>
+  <data name="PlaysIt" xml:space="preserve">
+    <value>참가</value>
+  </data>
+  <data name="Skipped" xml:space="preserve">
+    <value>건너뜀</value>
+  </data>
+  <data name="NotSupported" xml:space="preserve">
+    <value>지원 안 함</value>
+  </data>
+  <data name="NeedsBossMod" xml:space="preserve">
+    <value>Boss Mod 필요</value>
+  </data>
+  <data name="Minigames" xml:space="preserve">
+    <value>미니게임</value>
+  </data>
+  <data name="ClickToSeeTheCostsAndStart" xml:space="preserve">
+    <value>클릭하면 비용을 확인하고 시작할 수 있습니다</value>
+  </data>
+  <data name="WinYourMissingCardsFromNPCsEverywhere" xml:space="preserve">
+    <value>각지의 NPC에게서 없는 카드를 얻기</value>
+  </data>
+  <data name="PlayTournamentsWhileSignUpIsOpen" xml:space="preserve">
+    <value>접수 중에 토너먼트를 계속 플레이</value>
+  </data>
+  <data name="SignUpAndPlayAllYourCupMatches" xml:space="preserve">
+    <value>신청하고 대회의 모든 경기를 플레이</value>
+  </data>
+  <data name="GATEScheduleHelp" xml:space="preserve">
+    <value>GATE를 왼쪽 클릭하면 매번 참가할지 건너뛸지 전환합니다. 오른쪽 클릭하면 페이지가 열립니다.</value>
+  </data>
+  <data name="MinigamesHelp" xml:space="preserve">
+    <value>왼쪽 클릭하면 게임이 켜지거나 꺼집니다. 오른쪽 클릭하면 페이지가 열립니다.</value>
   </data>
 </root>

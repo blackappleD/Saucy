@@ -34,8 +34,7 @@ public partial class TriadSession
     public TriadNpc? currentNpc;
 
     private int _deckSelectPostWriteCooldownFrames;
-    private float? _deferredPostMatchEstWinChance;
-    private TriadDeck? _deferredPostMatchOptimizedDeck;
+    private TriadDeckOptimizerResult? _deferredPostMatchResult;
     public bool hasMove;
 
     private int _lastAppliedRunTargetNpcId = -1;
@@ -57,7 +56,7 @@ public partial class TriadSession
     private int _optimizerTargetDeckId = -1;
     private bool _optimizerTimedOut;
     private bool _pauseOptimizerForActiveTriad;
-    private bool _pauseOptimizerForNavmesh;
+    private bool _pauseOptimizerForNavigation;
     private bool _pauseOptimizerForQuestionable;
 
     public int preGameBestId = -1;
@@ -294,9 +293,9 @@ public partial class TriadSession
             return progress;
         }
 
-        if (Vnavmesh.ShouldDeferDeckOptimizerWork())
+        if (MappingTheRealm.ShouldDeferDeckOptimizerWork())
         {
-            return WithFallbackNote(TriadStrings.WaitingForVnavmesh);
+            return WithFallbackNote(TriadStrings.WaitingForMappingTheRealm);
         }
 
         if (!_optimizerTimedOut && !OptimizerInProgress && !HasOptimizedDeckApplied)

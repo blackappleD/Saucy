@@ -53,8 +53,8 @@
   <data name="AutomaticMovementBossModVBMAI" xml:space="preserve">
     <value>自動移動（Boss Mod VBM AI）</value>
   </data>
-  <data name="AutomaticMovementVnavmesh" xml:space="preserve">
-    <value>自動移動（vnavmesh）</value>
+  <data name="AutomaticMovement" xml:space="preserve">
+    <value>自動移動</value>
   </data>
   <data name="BetweenGATEs" xml:space="preserve">
     <value>GATE 之間</value>
@@ -167,8 +167,8 @@
   <data name="ManualInputDetectedControlPausedX" xml:space="preserve">
     <value>偵測到手動輸入，控制已暫停（{0:F1} 秒）</value>
   </data>
-  <data name="MappingTheRealmAndVnavmeshAreRequiredBossModAndAutoRetainerAreOpt" xml:space="preserve">
-    <value>必須安裝 MappingTheRealm 與 vnavmesh。Boss Mod 為選用，可在快刀斬魔中協助閃避。AutoRetainer 為選用，用於前往傳喚鈴。</value>
+  <data name="MappingTheRealmIsRequiredBossModAndAutoRetainerAreOptional" xml:space="preserve">
+    <value>必須安裝 MappingTheRealm。Boss Mod 為選用，可在快刀斬魔中協助閃避。AutoRetainer 為選用，用於前往傳喚鈴。</value>
   </data>
   <data name="MaximumTypingTimePerCharacterMs" xml:space="preserve">
     <value>每個字元的最長輸入時間（毫秒）</value>
@@ -287,11 +287,8 @@
   <data name="RareItems" xml:space="preserve">
     <value>稀有道具</value>
   </data>
-  <data name="RequiredFindsTheWalkingPathsMappingTheRealmUsesAndWalksToTheSafe" xml:space="preserve">
-    <value>必要。找出 MappingTheRealm 使用的行走路徑，並在噴風中的幸存者中走到安全點。</value>
-  </data>
   <data name="RequiredTravelsToTheGATEsAndToTheCuffACurAndOutOnALimbMachin" xml:space="preserve">
-    <value>必要。前往 GATE 場地，以及重擊伽美什和孤樹無援機台。</value>
+    <value>必要。前往 GATE 場地，以及重擊伽美什和孤樹無援機台，並在噴風中的幸存者中走到安全點。</value>
   </data>
   <data name="ReturningToBetweenGATEActivity" xml:space="preserve">
     <value>正在返回 GATE 間的活動</value>
@@ -813,7 +810,7 @@
     <value>集卡之旅</value>
   </data>
   <data name="CardTourHelp" xml:space="preserve">
-    <value>依次前往仍有你缺少卡片的NPC，組建牌組並對局，直到這些卡片掉落。從牌組最弱的NPC開始。總是輸或沒有掉落新卡的NPC會在下一輪再次挑戰。</value>
+    <value>依次前往仍有你缺少卡片的NPC，組建牌組並對局，直到這些卡片掉落。從牌組最弱的NPC開始。總是輸或沒有掉落新卡的NPC會在下一輪再次挑戰。連續三次前往都輸的NPC會被放棄。</value>
   </data>
   <data name="StartTheTour" xml:space="preserve">
     <value>開始旅程</value>
@@ -892,5 +889,62 @@
   </data>
   <data name="SellingSpareTripleTriadCards" xml:space="preserve">
     <value>正在出售多餘的九宮幻卡卡片</value>
+  </data>
+  <data name="RunsUntilX" xml:space="preserve">
+    <value>進行中（結束：{0}）</value>
+  </data>
+  <data name="StartX" xml:space="preserve">
+    <value>下次開始：{0}</value>
+  </data>
+  <data name="UseVipCards" xml:space="preserve">
+    <value>使用金碟遊樂場 VIP 卡</value>
+  </data>
+  <data name="UseVipCardsHelp" xml:space="preserve">
+    <value>兩小時內 MGP 獲得量提高 15%。效果結束後，Saucy 會在兩局之間使用背包裡的下一張卡。部隊的 MGP 加成生效期間不會使用，因為卡會覆蓋該加成。</value>
+  </data>
+  <data name="NotWhileInADuty" xml:space="preserve">
+    <value>副本中不提醒</value>
+  </data>
+  <data name="DiscardOldFormsWhenDone" xml:space="preserve">
+    <value>繁殖完成後丟棄舊的登記文件</value>
+  </data>
+  <data name="DiscardOldFormsWhenDoneHelp" xml:space="preserve">
+    <value>9級陸行鳥培養完成後，丟棄8級及以下的退役登記文件和配種許可證。此操作無法復原。</value>
+  </data>
+  <data name="PlayForASetTime" xml:space="preserve">
+    <value>按時間進行</value>
+  </data>
+  <data name="PlayForASetTimeHelp" xml:space="preserve">
+    <value>取代對局次數。進行中的對局會先打完。</value>
+  </data>
+  <data name="MinutesToPlay" xml:space="preserve">
+    <value>進行時間（分鐘）</value>
+  </data>
+  <data name="MinutesLeftThisSessionX" xml:space="preserve">
+    <value>本次剩餘分鐘：{0}</value>
+  </data>
+  <data name="DiscardOldFormsNow" xml:space="preserve">
+    <value>丟棄舊的登記文件</value>
+  </data>
+  <data name="DiscardOldFormsNowHelp" xml:space="preserve">
+    <value>按住Ctrl點擊。丟棄所有8級及以下的退役登記文件和配種許可證。此操作無法復原。</value>
+  </data>
+  <data name="ResetLowRating" xml:space="preserve">
+    <value>評分低於1500時重置段位和評分</value>
+  </data>
+  <data name="ResetLowRatingHelp" xml:space="preserve">
+    <value>在第一場對局前和每場對局後檢查，適用於所有對局類型。段位也會重新開始，最高評分會保留。</value>
+  </data>
+  <data name="UseXAtTheStart" xml:space="preserve">
+    <value>開局立即使用{0}</value>
+  </data>
+  <data name="UseXAtTheStartHelp" xml:space="preserve">
+    <value>關閉時，Saucy 會留到比賽最後 20% 再用。</value>
+  </data>
+  <data name="CheckingYourRating" xml:space="preserve">
+    <value>正在檢查評分</value>
+  </data>
+  <data name="ConfirmingKeyboardWarning" xml:space="preserve">
+    <value>正在確認鍵盤操作提示</value>
   </data>
 </root>

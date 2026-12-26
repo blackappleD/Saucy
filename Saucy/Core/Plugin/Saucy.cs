@@ -104,8 +104,9 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
         }
 
         Resources.Localization.Init();
-        Theme.SetLook(SaucyLook.Look);
-        Theme.UseDalamudTheme = C.UseDalamudTheme;
+        Theme.SetPunishLook(SaucyLook.Look);
+        Theme.LoadTitleFont(Svc.PluginInterface.UiBuilder);
+        Theme.Choice = C.SelectedTheme ?? (C.UseDalamudTheme ? ThemeChoice.Dalamud : ThemeChoice.Punish);
         if (movedToRaceRewards)
         {
             if (Svc.ClientState.IsLoggedIn)
@@ -326,6 +327,12 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
             if (!MappingTheRealm.IsInstalled)
             {
                 Svc.Chat.PrintError(ChatStrings.TravelNeedsMappingTheRealm);
+                return;
+            }
+
+            if (MappingTheRealm.IsPathing())
+            {
+                Svc.Chat.PrintError(ChatStrings.MappingTheRealmIsBusyTryAgainInAMoment);
                 return;
             }
 

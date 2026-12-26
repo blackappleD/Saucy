@@ -45,6 +45,7 @@ internal static unsafe class KeyboundBrawlerAutomation
     private const uint QueueNpcBaseId = 1058751;
     private const uint QueueAcceptButtonId = 9;
     private const uint ResultCloseButtonId = 48;
+    private const uint NoKeyboardPromptRowId = 17826;
     private const uint CursedGazeActionId = 49529;
     private const uint SensoryJammerActionId = 49532;
     private const uint SensoryJammerAltActionId = 49702;
@@ -460,6 +461,20 @@ internal static unsafe class KeyboundBrawlerAutomation
                 return;
             }
 
+            if (SelectYesnoHelper.TryGetVisible(out var warning) &&
+                SelectYesnoHelper.MatchesText(SelectYesnoHelper.GetPromptText(warning),
+                    Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.Addon>().GetRow(NoKeyboardPromptRowId).Text))
+            {
+                queueRetryAt = now + 5000;
+                if (EzThrottler.Throttle("Saucy.KeyboundBrawler.KeyboardYesno", 1000))
+                {
+                    SelectYesnoHelper.PressYes(warning);
+                }
+
+                BrawlerStatus = "Confirming keyboard warning";
+                return;
+            }
+
             if (DutyConfirmHelper.IsVisible())
             {
                 queueRetryAt = now + 5000;
@@ -589,7 +604,7 @@ internal static unsafe class KeyboundBrawlerAutomation
             return;
         }
 
-        if (ObjectHelper.GetHorizontalEdgeDistance(npc) > 3f)
+        if (!ObjectHelper.IsInInteractRange(npc))
         {
             if (!MappingTheRealm.IsInstalled)
             {
@@ -609,7 +624,7 @@ internal static unsafe class KeyboundBrawlerAutomation
             }
 
             nextQueueMoveAt = now + 4000;
-            queuePath = MappingTheRealm.PathToInteractable(Svc.ClientState.TerritoryType, npc.Position, npc.BaseId, 3f);
+            queuePath = MappingTheRealm.PathToInteractable(Svc.ClientState.TerritoryType, npc.Position, npc.BaseId);
             BrawlerStatus = "Moving to entry NPC";
             return;
         }
@@ -640,7 +655,7 @@ internal static unsafe class KeyboundBrawlerAutomation
     public const uint QueueTerritoryId = 1360;
 
     public static System.Threading.Tasks.Task TravelToEntryNpc() =>
-        MappingTheRealm.PathToInteractable(QueueTerritoryId, LayoutPositions.Get(QueueTerritoryId, QueueNpcBaseId), QueueNpcBaseId, 3f);
+        MappingTheRealm.PathToInteractable(QueueTerritoryId, LayoutPositions.Get(QueueTerritoryId, QueueNpcBaseId), QueueNpcBaseId);
 
     private static int BubblePriority(HudTarget* entry) => entry->BubbleType == 2 || entry->BubbleType == 4 || entry->CastProgress > 0
                                                                    ? 1

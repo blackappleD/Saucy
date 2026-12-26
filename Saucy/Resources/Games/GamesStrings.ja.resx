@@ -53,8 +53,8 @@
   <data name="AutomaticMovementBossModVBMAI" xml:space="preserve">
     <value>自動移動（Boss Mod VBM AI）</value>
   </data>
-  <data name="AutomaticMovementVnavmesh" xml:space="preserve">
-    <value>自動移動（vnavmesh）</value>
+  <data name="AutomaticMovement" xml:space="preserve">
+    <value>自動移動</value>
   </data>
   <data name="BetweenGATEs" xml:space="preserve">
     <value>G.A.T.E.の合間</value>
@@ -167,8 +167,8 @@
   <data name="ManualInputDetectedControlPausedX" xml:space="preserve">
     <value>手動入力を検出、操作を一時停止中（{0:F1}秒）</value>
   </data>
-  <data name="MappingTheRealmAndVnavmeshAreRequiredBossModAndAutoRetainerAreOpt" xml:space="preserve">
-    <value>MappingTheRealmとvnavmeshが必要です。Boss Modは任意で、一閃！ 斬魔・デ・三昧での回避に使います。AutoRetainerは任意で、呼び鈴へ立ち寄るときに使います。</value>
+  <data name="MappingTheRealmIsRequiredBossModAndAutoRetainerAreOptional" xml:space="preserve">
+    <value>MappingTheRealmが必要です。Boss Modは任意で、一閃！ 斬魔・デ・三昧での回避に使います。AutoRetainerは任意で、呼び鈴へ立ち寄るときに使います。</value>
   </data>
   <data name="MaximumTypingTimePerCharacterMs" xml:space="preserve">
     <value>1文字あたりの最大入力時間（ms）</value>
@@ -287,11 +287,8 @@
   <data name="RareItems" xml:space="preserve">
     <value>レアアイテム</value>
   </data>
-  <data name="RequiredFindsTheWalkingPathsMappingTheRealmUsesAndWalksToTheSafe" xml:space="preserve">
-    <value>必須。MappingTheRealm が使用する徒歩経路を探し、暴風！ はないきフンガーで安全地帯まで移動します。</value>
-  </data>
   <data name="RequiredTravelsToTheGATEsAndToTheCuffACurAndOutOnALimbMachin" xml:space="preserve">
-    <value>必須。G.A.T.E.会場、カフ ア カーとアウト・オン・ア・リムの筐体へ移動します。</value>
+    <value>必須。G.A.T.E.会場、カフ ア カーとアウト・オン・ア・リムの筐体へ移動し、暴風！ はないきフンガーで安全地帯まで移動します。</value>
   </data>
   <data name="ReturningToBetweenGATEActivity" xml:space="preserve">
     <value>G.A.T.E.の合間の動作に戻っています</value>
@@ -750,7 +747,7 @@
     <value>カード集めツアー</value>
   </data>
   <data name="CardTourHelp" xml:space="preserve">
-    <value>まだ持っていないカードを落とすNPCを順に訪れ、デッキを組んで、そのカードが手に入るまで対戦します。デッキが弱いNPCから始めます。負け続けるNPCや新しいカードが出ないNPCには、次の周回で再挑戦します。</value>
+    <value>まだ持っていないカードを落とすNPCを順に訪れ、デッキを組んで、そのカードが手に入るまで対戦します。デッキが弱いNPCから始めます。負け続けるNPCや新しいカードが出ないNPCには、次の周回で再挑戦します。3回続けて負け越したNPCは、あきらめて対象から外します。</value>
   </data>
   <data name="StartTheTour" xml:space="preserve">
     <value>ツアーを開始</value>
@@ -829,5 +826,56 @@
   </data>
   <data name="SellingSpareTripleTriadCards" xml:space="preserve">
     <value>余ったトリプルトライアドのカードを売却中</value>
+  </data>
+  <data name="RunsUntilX" xml:space="preserve">
+    <value>開催中（終了：{0}）</value>
+  </data>
+  <data name="StartX" xml:space="preserve">
+    <value>次回の開始：{0}</value>
+  </data>
+  <data name="UseVipCards" xml:space="preserve">
+    <value>ゴールドソーサー優待券を使う</value>
+  </data>
+  <data name="UseVipCardsHelp" xml:space="preserve">
+    <value>2時間、MGP獲得量が15%増加します。効果が切れると、ゲームの合間に所持品の優待券を使います。カンパニーアクションのMGPアップが有効な間は、上書きしてしまうため使いません。</value>
+  </data>
+  <data name="NotWhileInADuty" xml:space="preserve">
+    <value>コンテンツ参加中は通知しない</value>
+  </data>
+  <data name="DiscardOldFormsWhenDone" xml:space="preserve">
+    <value>繁殖が終わったら古い書類を捨てる</value>
+  </data>
+  <data name="DiscardOldFormsWhenDoneHelp" xml:space="preserve">
+    <value>グレード9のチョコボを育て終えたら、グレード8以下の引退チョコボの書類と交配許可証を捨てます。元には戻せません。</value>
+  </data>
+  <data name="PlayForASetTime" xml:space="preserve">
+    <value>時間を決めて遊ぶ</value>
+  </data>
+  <data name="PlayForASetTimeHelp" xml:space="preserve">
+    <value>対局数の代わりに使います。進行中の対局は最後まで打ちます。</value>
+  </data>
+  <data name="MinutesToPlay" xml:space="preserve">
+    <value>遊ぶ時間（分）</value>
+  </data>
+  <data name="MinutesLeftThisSessionX" xml:space="preserve">
+    <value>このセッションの残り時間（分）: {0}</value>
+  </data>
+  <data name="DiscardOldFormsNow" xml:space="preserve">
+    <value>古い書類を捨てる</value>
+  </data>
+  <data name="DiscardOldFormsNowHelp" xml:space="preserve">
+    <value>Ctrlを押しながらクリックします。グレード8以下の引退チョコボの書類と交配許可証をすべて捨てます。元には戻せません。</value>
+  </data>
+  <data name="ResetLowRating" xml:space="preserve">
+    <value>レートが1500未満なら段位とレートをリセット</value>
+  </data>
+  <data name="ResetLowRatingHelp" xml:space="preserve">
+    <value>最初の対局前と各対局後に確認し、すべての対局種別が対象です。段位も最初からになりますが、最高レートは残ります。</value>
+  </data>
+  <data name="UseXAtTheStart" xml:space="preserve">
+    <value>スタート直後に{0}を使う</value>
+  </data>
+  <data name="UseXAtTheStartHelp" xml:space="preserve">
+    <value>オフの場合、Saucyはレースの残り20%まで温存します。</value>
   </data>
 </root>

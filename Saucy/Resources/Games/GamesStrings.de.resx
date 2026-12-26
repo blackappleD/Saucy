@@ -53,8 +53,8 @@
   <data name="AutomaticMovementBossModVBMAI" xml:space="preserve">
     <value>Automatische Bewegung (Boss Mod VBM AI)</value>
   </data>
-  <data name="AutomaticMovementVnavmesh" xml:space="preserve">
-    <value>Automatische Bewegung (vnavmesh)</value>
+  <data name="AutomaticMovement" xml:space="preserve">
+    <value>Automatische Bewegung</value>
   </data>
   <data name="BetweenGATEs" xml:space="preserve">
     <value>Zwischen GATEs</value>
@@ -167,8 +167,8 @@
   <data name="ManualInputDetectedControlPausedX" xml:space="preserve">
     <value>Eigene Eingabe erkannt, Steuerung pausiert ({0:F1} s)</value>
   </data>
-  <data name="MappingTheRealmAndVnavmeshAreRequiredBossModAndAutoRetainerAreOpt" xml:space="preserve">
-    <value>MappingTheRealm und vnavmesh sind erforderlich. Boss Mod ist optional und hilft beim Ausweichen in Der große Yojinbo. AutoRetainer ist optional, für Besuche an der Krämerklingel.</value>
+  <data name="MappingTheRealmIsRequiredBossModAndAutoRetainerAreOptional" xml:space="preserve">
+    <value>MappingTheRealm ist erforderlich. Boss Mod ist optional und hilft beim Ausweichen in Der große Yojinbo. AutoRetainer ist optional, für Besuche an der Krämerklingel.</value>
   </data>
   <data name="MaximumTypingTimePerCharacterMs" xml:space="preserve">
     <value>Max. Tippzeit pro Zeichen (ms)</value>
@@ -287,11 +287,8 @@
   <data name="RareItems" xml:space="preserve">
     <value>Seltene Gegenstände</value>
   </data>
-  <data name="RequiredFindsTheWalkingPathsMappingTheRealmUsesAndWalksToTheSafe" xml:space="preserve">
-    <value>Erforderlich. Ermittelt die Laufwege von MappingTheRealm und geht in Hungaaa, Hungaaa! zum sicheren Punkt.</value>
-  </data>
   <data name="RequiredTravelsToTheGATEsAndToTheCuffACurAndOutOnALimbMachin" xml:space="preserve">
-    <value>Erforderlich. Reist zu GATEs und zu den Automaten für Hau den Gilli und Axt-im-Wald.</value>
+    <value>Erforderlich. Reist zu GATEs und zu den Automaten für Hau den Gilli und Axt-im-Wald und geht in Hungaaa, Hungaaa! zum sicheren Punkt.</value>
   </data>
   <data name="ReturningToBetweenGATEActivity" xml:space="preserve">
     <value>Zurück zur Aktivität zwischen GATEs</value>
@@ -750,7 +747,7 @@
     <value>Kartentour</value>
   </data>
   <data name="CardTourHelp" xml:space="preserve">
-    <value>Reist zu jedem NPC, von dem dir noch Karten fehlen, baut ein Deck und spielt, bis diese Karten gefallen sind. Beginnt mit den schwächsten Decks. NPCs, gegen die du ständig verlierst oder die nichts Neues hergeben, kommen in der nächsten Runde noch einmal dran.</value>
+    <value>Reist zu jedem NPC, von dem dir noch Karten fehlen, baut ein Deck und spielt, bis diese Karten gefallen sind. Beginnt mit den schwächsten Decks. NPCs, gegen die du ständig verlierst oder die nichts Neues hergeben, kommen in der nächsten Runde noch einmal dran. Nach drei verlorenen Besuchen in Folge gibt die Tour diesen NPC auf.</value>
   </data>
   <data name="StartTheTour" xml:space="preserve">
     <value>Tour starten</value>
@@ -829,5 +826,56 @@
   </data>
   <data name="SellingSpareTripleTriadCards" xml:space="preserve">
     <value>Verkaufe überzählige Triple-Triad-Karten</value>
+  </data>
+  <data name="RunsUntilX" xml:space="preserve">
+    <value>Läuft bis {0}</value>
+  </data>
+  <data name="StartX" xml:space="preserve">
+    <value>Nächster Beginn: {0}</value>
+  </data>
+  <data name="UseVipCards" xml:space="preserve">
+    <value>Gesellschaftskonzessionen „Gold Saucer“ benutzen</value>
+  </data>
+  <data name="UseVipCardsHelp" xml:space="preserve">
+    <value>+15 % MGP für zwei Stunden. Ist der Bonus abgelaufen, benutzt Saucy zwischen zwei Runden die nächste Konzession aus deinem Inventar. Solange der MGP-Bonus deiner Freien Gesellschaft aktiv ist, wartet Saucy, weil die Konzession ihn ersetzen würde.</value>
+  </data>
+  <data name="NotWhileInADuty" xml:space="preserve">
+    <value>Nicht während eines Inhalts</value>
+  </data>
+  <data name="DiscardOldFormsWhenDone" xml:space="preserve">
+    <value>Alte Papiere nach der Zucht wegwerfen</value>
+  </data>
+  <data name="DiscardOldFormsWhenDoneHelp" xml:space="preserve">
+    <value>Sobald dein Chocobo der Stufe 9 voll trainiert ist, werden Papiere von Chocobos im Ruhestand und Deckerlaubnisse bis Stufe 8 weggeworfen. Das lässt sich nicht rückgängig machen.</value>
+  </data>
+  <data name="PlayForASetTime" xml:space="preserve">
+    <value>Für eine bestimmte Zeit spielen</value>
+  </data>
+  <data name="PlayForASetTimeHelp" xml:space="preserve">
+    <value>Ersetzt die Anzahl der Partien. Eine laufende Partie wird noch zu Ende gespielt.</value>
+  </data>
+  <data name="MinutesToPlay" xml:space="preserve">
+    <value>Spielzeit in Minuten</value>
+  </data>
+  <data name="MinutesLeftThisSessionX" xml:space="preserve">
+    <value>Verbleibende Minuten in dieser Sitzung: {0}</value>
+  </data>
+  <data name="DiscardOldFormsNow" xml:space="preserve">
+    <value>Alte Papiere wegwerfen</value>
+  </data>
+  <data name="DiscardOldFormsNowHelp" xml:space="preserve">
+    <value>Zum Klicken Strg halten. Wirft alle Papiere von Chocobos im Ruhestand und Deckerlaubnisse bis Stufe 8 weg. Das lässt sich nicht rückgängig machen.</value>
+  </data>
+  <data name="ResetLowRating" xml:space="preserve">
+    <value>Rang und Wertung unter 1500 zurücksetzen</value>
+  </data>
+  <data name="ResetLowRatingHelp" xml:space="preserve">
+    <value>Wird vor der ersten und nach jeder Partie geprüft und gilt für alle Partiearten. Auch dein Rang beginnt von vorn; deine höchste Wertung bleibt erhalten.</value>
+  </data>
+  <data name="UseXAtTheStart" xml:space="preserve">
+    <value>{0} direkt beim Start einsetzen</value>
+  </data>
+  <data name="UseXAtTheStartHelp" xml:space="preserve">
+    <value>Wenn aus, hebt Saucy sie für die letzten 20 % des Rennens auf.</value>
   </data>
 </root>

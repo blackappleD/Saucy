@@ -13,18 +13,16 @@ public unsafe partial class PluginUI
 {
     private static void DrawGateRunnerPanel()
     {
-        SaucyTheme.DrawCard(GamesStrings.Options, null, DrawGateRunnerPanelBody);
-        SaucyTheme.DrawCard(TriadStrings.Dependencies, null, DrawGateRunnerDependencies);
+        SaucyTheme.DrawSection(GamesStrings.Options, null, DrawGateRunnerPanelBody);
+        SaucyTheme.DrawSection(TriadStrings.Dependencies, null, DrawGateRunnerDependencies);
     }
 
     private static void DrawGateRunnerDependencies() =>
         PluginDependenciesUi.Draw(
-            GamesStrings.MappingTheRealmAndVnavmeshAreRequiredBossModAndAutoRetainerAreOpt,
+            GamesStrings.MappingTheRealmIsRequiredBossModAndAutoRetainerAreOptional,
             [
                 PluginDependenciesUi.MappingTheRealmPlugin(
                     GamesStrings.RequiredTravelsToTheGATEsAndToTheCuffACurAndOutOnALimbMachin),
-                PluginDependenciesUi.Vnavmesh(
-                    GamesStrings.RequiredFindsTheWalkingPathsMappingTheRealmUsesAndWalksToTheSafe),
                 PluginDependenciesUi.BossModPlugin(
                     GamesStrings.OptionalDodgesTheHazardsInSliceIsRight),
                 PluginDependenciesUi.AutoRetainerPlugin(
@@ -58,10 +56,17 @@ public unsafe partial class PluginUI
             C.Save();
         }
 
+        var useVipCards = C.GoldSaucerGates.UseVipCards;
+        if (Widgets.SwitchRow(GamesStrings.UseVipCards, ref useVipCards, GamesStrings.UseVipCardsHelp))
+        {
+            C.GoldSaucerGates.UseVipCards = useVipCards;
+            C.Save();
+        }
+
         if (GoldSaucerGateRunner.IsRunning)
         {
             var stopAfter = GoldSaucerGateRunner.StopAfterCurrent;
-            if (Widgets.SwitchRow(GamesStrings.StopAfterCurrentTask, ref stopAfter, GamesStrings.StopAfterCurrentTaskHelp))
+            if (Widgets.CheckRow(GamesStrings.StopAfterCurrentTask, ref stopAfter, GamesStrings.StopAfterCurrentTaskHelp))
             {
                 GoldSaucerGateRunner.StopAfterCurrent = stopAfter;
             }
@@ -216,7 +221,7 @@ public unsafe partial class PluginUI
         }
 
         var untilAllCards = entry.UntilAllCards;
-        if (Widgets.SwitchRow(GamesStrings.UntilIOwnAllOfTheirCards, ref untilAllCards))
+        if (Widgets.CheckRow(GamesStrings.UntilIOwnAllOfTheirCards, ref untilAllCards))
         {
             entry.UntilAllCards = untilAllCards;
             changed = true;

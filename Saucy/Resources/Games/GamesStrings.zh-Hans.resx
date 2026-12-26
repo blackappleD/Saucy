@@ -53,8 +53,8 @@
   <data name="AutomaticMovementBossModVBMAI" xml:space="preserve">
     <value>自动移动（Boss Mod VBM AI）</value>
   </data>
-  <data name="AutomaticMovementVnavmesh" xml:space="preserve">
-    <value>自动移动（vnavmesh）</value>
+  <data name="AutomaticMovement" xml:space="preserve">
+    <value>自动移动</value>
   </data>
   <data name="BetweenGATEs" xml:space="preserve">
     <value>机遇任务间隙</value>
@@ -158,8 +158,8 @@
   <data name="ManualInputDetectedControlPausedX" xml:space="preserve">
     <value>检测到手动输入，控制已暂停（{0:F1} 秒）</value>
   </data>
-  <data name="MappingTheRealmAndVnavmeshAreRequiredBossModAndAutoRetainerAreOpt" xml:space="preserve">
-    <value>必须安装 MappingTheRealm 和 vnavmesh。Boss Mod 为可选，用于在快刀斩魔中躲避。AutoRetainer 为可选，用于前往传唤铃。</value>
+  <data name="MappingTheRealmIsRequiredBossModAndAutoRetainerAreOptional" xml:space="preserve">
+    <value>必须安装 MappingTheRealm。Boss Mod 为可选，用于在快刀斩魔中躲避。AutoRetainer 为可选，用于前往传唤铃。</value>
   </data>
   <data name="MaximumTypingTimePerCharacterMs" xml:space="preserve">
     <value>每字符最长输入时间（毫秒）</value>
@@ -275,11 +275,8 @@
   <data name="RareItems" xml:space="preserve">
     <value>稀有道具</value>
   </data>
-  <data name="RequiredFindsTheWalkingPathsMappingTheRealmUsesAndWalksToTheSafe" xml:space="preserve">
-    <value>必需。为 MappingTheRealm 计算步行路线，并在喷风中的幸存者中走到安全点。</value>
-  </data>
   <data name="RequiredTravelsToTheGATEsAndToTheCuffACurAndOutOnALimbMachin" xml:space="preserve">
-    <value>必需。前往机遇任务地点，以及重击伽美什与孤树无援的机台。</value>
+    <value>必需。前往机遇任务地点，以及重击伽美什与孤树无援的机台，并在喷风中的幸存者中走到安全点。</value>
   </data>
   <data name="ReturningToBetweenGATEActivity" xml:space="preserve">
     <value>正在返回机遇任务间隙活动</value>
@@ -496,9 +493,6 @@
   </data>
   <data name="DoublesDownUntilThisManyRoundsHaveBeenWonInOneGameThenTakesT" xml:space="preserve">
     <value>在一局中持续双倍下注，直到赢满该轮数后领取奖励。</value>
-  </data>
-  <data name="HowWideTheHitZoneIsAssumedToBeAMissRulesOutHalfThisMuchOnEac" xml:space="preserve">
-    <value>假定的命中区域宽度。未命中时会在两侧各排除该值一半的范围。如果每轮都没有任何命中，请调低此值。</value>
   </data>
   <data name="NoFinerMinerMachineNearbyMoveCloserToTheMachine" xml:space="preserve">
     <value>附近没有矿山大师街机，请靠近街机。</value>
@@ -813,7 +807,7 @@
     <value>集卡之旅</value>
   </data>
   <data name="CardTourHelp" xml:space="preserve">
-    <value>依次前往仍有你缺少卡片的NPC，组建卡组并对局，直到这些卡片掉落。从卡组最弱的NPC开始。总是输或没有掉落新卡的NPC会在下一轮再次挑战。</value>
+    <value>依次前往仍有你缺少卡片的NPC，组建卡组并对局，直到这些卡片掉落。从卡组最弱的NPC开始。总是输或没有掉落新卡的NPC会在下一轮再次挑战。连续三次前往都输的NPC会被放弃。</value>
   </data>
   <data name="StartTheTour" xml:space="preserve">
     <value>开始旅程</value>
@@ -895,5 +889,62 @@
   </data>
   <data name="HowWideTheHitZoneIsAssumedToBeAMissRulesOutHalfThisMuchOnEac" xml:space="preserve">
     <value>Saucy 搜索时每一步的大小。若回合结束时都没有命中，请调低此值。</value>
+  </data>
+  <data name="RunsUntilX" xml:space="preserve">
+    <value>进行中（结束：{0}）</value>
+  </data>
+  <data name="StartX" xml:space="preserve">
+    <value>下次开始：{0}</value>
+  </data>
+  <data name="UseVipCards" xml:space="preserve">
+    <value>使用金碟游乐场 VIP 卡</value>
+  </data>
+  <data name="UseVipCardsHelp" xml:space="preserve">
+    <value>两小时内 MGP 获得量提高 15%。效果结束后，Saucy 会在两局之间使用背包里的下一张卡。部队的 MGP 加成生效期间不会使用，因为卡会覆盖该加成。</value>
+  </data>
+  <data name="NotWhileInADuty" xml:space="preserve">
+    <value>副本中不提醒</value>
+  </data>
+  <data name="DiscardOldFormsWhenDone" xml:space="preserve">
+    <value>繁殖完成后丢弃旧的登记文件</value>
+  </data>
+  <data name="DiscardOldFormsWhenDoneHelp" xml:space="preserve">
+    <value>9级陆行鸟培养完成后，丢弃8级及以下的退役登记文件和配种许可证。此操作无法撤销。</value>
+  </data>
+  <data name="PlayForASetTime" xml:space="preserve">
+    <value>按时间进行</value>
+  </data>
+  <data name="PlayForASetTimeHelp" xml:space="preserve">
+    <value>代替对局次数。进行中的对局会先打完。</value>
+  </data>
+  <data name="MinutesToPlay" xml:space="preserve">
+    <value>进行时间（分钟）</value>
+  </data>
+  <data name="MinutesLeftThisSessionX" xml:space="preserve">
+    <value>本次剩余分钟：{0}</value>
+  </data>
+  <data name="DiscardOldFormsNow" xml:space="preserve">
+    <value>丢弃旧的登记文件</value>
+  </data>
+  <data name="DiscardOldFormsNowHelp" xml:space="preserve">
+    <value>按住Ctrl点击。丢弃所有8级及以下的退役登记文件和配种许可证。此操作无法撤销。</value>
+  </data>
+  <data name="ResetLowRating" xml:space="preserve">
+    <value>评分低于1500时重置段位和评分</value>
+  </data>
+  <data name="ResetLowRatingHelp" xml:space="preserve">
+    <value>在第一场对局前和每场对局后检查，适用于所有对局类型。段位也会重新开始，最高评分会保留。</value>
+  </data>
+  <data name="UseXAtTheStart" xml:space="preserve">
+    <value>开局立即使用{0}</value>
+  </data>
+  <data name="UseXAtTheStartHelp" xml:space="preserve">
+    <value>关闭时，Saucy 会留到比赛最后 20% 再用。</value>
+  </data>
+  <data name="CheckingYourRating" xml:space="preserve">
+    <value>正在检查评分</value>
+  </data>
+  <data name="ConfirmingKeyboardWarning" xml:space="preserve">
+    <value>正在确认键盘操作提示</value>
   </data>
 </root>

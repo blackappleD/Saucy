@@ -128,11 +128,7 @@ internal static class TriadCardTour
         }
 
         IsRunning = false;
-        if (TriadBattlehallDoor.IsInside)
-        {
-            Vnavmesh.StopPath();
-        }
-
+        TriadBattlehallDoor.StopWalk();
         TriadRunSession.StopAllAutomation(announce: false);
         (C.TriadRunMode, C.OnlyUnobtainedCards, C.UseSimmedDeck) = savedSettings;
         C.Save();
@@ -232,7 +228,8 @@ internal static class TriadCardTour
     private static void TickReach(GameNpcInfo npcInfo)
     {
         var isHallNpc = TriadBattleHall.IsBattleHallNpc(npcInfo);
-        if ((Svc.Condition[ConditionFlag.BoundByDuty56] && !TriadBattlehallDoor.IsInside) || (!isHallNpc && DutyConfirmHelper.IsQueued()))
+        if ((Svc.Condition[ConditionFlag.BoundByDuty56] && !TriadBattlehallDoor.IsInside) || (!isHallNpc && DutyConfirmHelper.IsQueued()) ||
+            MappingTheRealm.IsWaitingForMap())
         {
             SetDeadline(ReachMinutes);
             return;
@@ -285,7 +282,7 @@ internal static class TriadCardTour
 
         if (TriadRunSession.ModuleEnabled || TriadMapNavigation.IsNavigationActive)
         {
-            if (TriadUiState.IsBoardVisible() || TriadRun.OptimizerInProgress)
+            if (TriadUiState.IsBoardVisible() || TriadRun.OptimizerInProgress || MappingTheRealm.IsWaitingForMap())
             {
                 SetDeadline(StallMinutes);
             }
@@ -318,7 +315,7 @@ internal static class TriadCardTour
             Svc.Chat.Print(Loc.Format(ChatStrings.CardTourLeavesXForNowAfterXMatches, GetName(npcInfo), visitMatches));
         }
 
-        plan.Leave(npcInfo.npcId, visitMatches);
+        plan.Leave(npcInfo.npcId, visitMatches, visitWins);
         target = null;
     }
 
@@ -328,14 +325,14 @@ internal static class TriadCardTour
         if (!isHallNpc)
         {
             Svc.Chat.PrintError(Loc.Format(ChatStrings.CardTourLeavesXForNowAfterXMatches, GetName(npcInfo), visitMatches));
-            plan.Leave(npcInfo.npcId, visitMatches);
+            plan.Leave(npcInfo.npcId, visitMatches, visitWins);
             return;
         }
 
         Svc.Chat.PrintError(ChatStrings.CardTourSkipsTheBattlehallForNow);
         foreach (var hallNpc in GameNpcDB.Get().mapNpcs.Values.Where(TriadBattleHall.IsBattleHallNpc))
         {
-            plan.Leave(hallNpc.npcId, 0);
+            plan.Leave(hallNpc.npcId, 0, 0);
         }
     }
 

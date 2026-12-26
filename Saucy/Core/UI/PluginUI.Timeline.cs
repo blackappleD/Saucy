@@ -1,6 +1,7 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
 using Saucy.Resources.Games;
+using Saucy.Resources.Stats;
 using System;
 using System.Globalization;
 namespace Saucy;
@@ -16,14 +17,15 @@ public partial class PluginUI
         var now = GoldSaucerGateTimeline.Now;
         var pinned = GoldSaucerGateTimeline.Current(now);
 
-        DrawGateCard();
+        DrawCurrentGate();
+        SaucyTheme.DrawSection(StatsStrings.Tournaments, null, () => DrawTournamentTimes(now));
 
-        SaucyTheme.DrawCard(GamesStrings.Options, null, () =>
+        SaucyTheme.DrawSection(GamesStrings.Options, null, () =>
         {
             for (var i = 0; i < GoldSaucerGateTimeline.Names.Length; i++)
             {
                 var selected = (C.GoldSaucerGates.TimelineGateFilter & (1 << i)) != 0;
-                if (Widgets.SwitchRow(GoldSaucerGateTimeline.Names[i].Localized, ref selected))
+                if (Widgets.CheckRow(GoldSaucerGateTimeline.Names[i].Localized, ref selected))
                 {
                     C.GoldSaucerGates.TimelineGateFilter ^= 1 << i;
                     _timelineRowsVisible = TimelineRowsPerPage;
@@ -41,8 +43,15 @@ public partial class PluginUI
             if (notify)
             {
                 using var _ = ImRaii.PushIndent();
+                var quietInDuty = C.GoldSaucerGates.TimelineQuietInDuty;
+                if (Widgets.CheckRow(GamesStrings.NotWhileInADuty, ref quietInDuty))
+                {
+                    C.GoldSaucerGates.TimelineQuietInDuty = quietInDuty;
+                    C.Save();
+                }
+
                 var sound = C.GoldSaucerGates.TimelineNotifySound;
-                if (Widgets.SwitchRow(GamesStrings.AlsoPlayASound, ref sound))
+                if (Widgets.CheckRow(GamesStrings.AlsoPlayASound, ref sound))
                 {
                     C.GoldSaucerGates.TimelineNotifySound = sound;
                     C.Save();
@@ -55,13 +64,13 @@ public partial class PluginUI
             }
         });
 
-        SaucyTheme.DrawCard(GamesStrings.Upcoming, null, () => DrawUpcomingGates(pinned, now));
+        SaucyTheme.DrawSection(GamesStrings.Upcoming, null, () => DrawUpcomingGates(pinned, now));
     }
 
-    private static void DrawGateCard()
+    private static void DrawCurrentGate()
     {
         var gate = CurrentGate();
-        SaucyTheme.DrawCard(gate.Heading, null, () =>
+        SaucyTheme.DrawSection(gate.Heading, null, () =>
         {
             ImGui.TextWrapped(gate.Name);
             ImGui.TextDisabled($"{gate.Start} \u2022 {gate.Countdown}");
@@ -69,29 +78,13 @@ public partial class PluginUI
         });
     }
 
-    private static void DrawGateSummary()
+    private static void DrawTournamentTimes(long now)
     {
-        var gate = CurrentGate();
-        var width = ImGui.GetContentRegionAvail().X;
-        var countdownWidth = ImGui.CalcTextSize(gate.Countdown).X;
-        var spacing = ImGui.GetStyle().ItemSpacing.X;
-        var left = ImGui.GetCursorPosX();
-        var sameLine = ImGui.CalcTextSize(gate.Heading).X + ImGui.CalcTextSize(gate.Name).X + countdownWidth + spacing * 3f <= width;
-        ImGui.TextColored(SaucyTheme.SectionTitle, gate.Heading);
-        if (sameLine)
-        {
-            ImGui.SameLine();
-        }
-
-        ImGui.TextWrapped(gate.Name);
-        if (sameLine)
-        {
-            ImGui.SameLine();
-            ImGui.SetCursorPosX(left + width - countdownWidth);
-        }
-
-        SaucyTheme.TextMuted(gate.Countdown);
-        Widgets.Bar(gate.Done, Widgets.Available, Theme.Colors.Accent.Bright);
+        var (isCupHeld, cupChangesAt) = TriadBattlehallCup.GetSchedule(now);
+        ImGui.TextWrapped(GamesStrings.OpenTournament);
+        ImGui.TextDisabled(TriadOpenTournament.SignUpStatus);
+        ImGui.TextWrapped(GamesStrings.BattlehallCup);
+        ImGui.TextDisabled(Loc.Format(isCupHeld ? GamesStrings.RunsUntilX : GamesStrings.StartX, FormatTimelineStart(cupChangesAt, now)));
     }
 
     private static (string Heading, string Name, string Start, string Countdown, float Done) CurrentGate()

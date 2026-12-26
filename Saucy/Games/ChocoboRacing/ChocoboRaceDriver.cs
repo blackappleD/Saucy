@@ -65,6 +65,7 @@ internal static unsafe class ChocoboRaceDriver
     private const float CornerSwitchMargin = 0.5f; // yalms another lane must be shorter by to become the inside lane
     private const long InsideLaneCheckMs = 250;
     private const float TargetRange = 60f; // yalms ahead to go for or dodge objects; they were taken from ~120-150 before
+    private const float ChestItemRange = 25f;
     private const float TapDistance = 0.5f; // yalms the shortest turn moves the chocobo sideways, median from race logs
     private const long BlockedAfterMs = 700;
     private const float BlockedSpeed = 0.3f;
@@ -74,6 +75,7 @@ internal static unsafe class ChocoboRaceDriver
     private const uint Tireless = 631;
     private const uint Frenzied = 632;
     private const uint SuperSprint = 1058;
+    public const uint SuperSprintAbility = 58;
     private const int SprintBoost = 2;
     private static readonly uint[] Enfeebled = [Heavy, Frenzied, 633, 634, 635]; // Lamed, Silenced, Distracted
 
@@ -181,7 +183,7 @@ internal static unsafe class ChocoboRaceDriver
         {
             var currentLane = ChocoboRaceTrack.GetClosestLaneIndex(lanes, Player.Position, out _);
             CurrentLane = currentLane;
-            UseHotbar();
+            UseHotbar(lanes);
             if (ChocoboRaceTrack.TryGetLateral(lanes, Player.Position, out var lateral))
             {
                 var laneWidth = Math.Clamp(ChocoboRaceTrack.GetLaneWidth(lanes, Player.Position), MinLaneWidth, MaxLaneWidth);
@@ -195,6 +197,10 @@ internal static unsafe class ChocoboRaceDriver
         else
         {
             StopSteering();
+            if (Cfg.SuperSprintAtStart)
+            {
+                UseHotbar(lanes, SuperSprintAbility);
+            }
         }
 
         Wanted.Clear();
@@ -672,13 +678,18 @@ internal static unsafe class ChocoboRaceDriver
         return best >= 0 ? best : panelLane * 2 <= last ? last : 0;
     }
 
-    private static void UseHotbar()
+    private static void UseHotbar(List<List<Vector3>> lanes, uint onlyAbility = 0)
     {
         var hotbars = RaptureHotbarModule.Instance();
         if (hotbars == null || Player.IsAnimationLocked || !ChocoboRaceReader.TryGetLocalRacer(out var racer))
         {
             return;
         }
+
+        // A held item blocks picking up a new one, so it goes before the next treasure box.
+        var isChestAhead = ChocoboRaceTrack.GetTargetsAhead(lanes, Player.Position,
+                [.. Svc.Objects.Where(o => o.BaseId.EqualsAny(ChocoboRaceTrack.FlyingTreasures)).Select(o => o.Position)])
+            .Any(t => t.Gap <= ChestItemRange);
 
         var slots = hotbars->PetHotbar.Slots;
         for (var i = 0; i < slots.Length; i++)
@@ -691,8 +702,13 @@ internal static unsafe class ChocoboRaceDriver
 
             var isItem = slot.CommandType == RaptureHotbarModule.HotbarSlotType.ChocoboRaceItem;
             var isAbility = slot.CommandType == RaptureHotbarModule.HotbarSlotType.ChocoboRaceAbility;
+            if (onlyAbility != 0 && (!isAbility || slot.CommandId != onlyAbility))
+            {
+                continue;
+            }
+
             if (isItem
-                    ? Cfg.ExcludedItems.Contains(slot.CommandId) || !ShouldUseItem(slot.CommandId, racer)
+                    ? Cfg.ExcludedItems.Contains(slot.CommandId) || (!isChestAhead && !ShouldUseItem(slot.CommandId, racer))
                     : !isAbility || !Cfg.UseAbilities || Cfg.ExcludedAbilities.Contains(slot.CommandId) || !ShouldUseAbility(slot.CommandId, racer))
             {
                 continue;
@@ -730,7 +746,7 @@ internal static unsafe class ChocoboRaceDriver
             >= 13 and <= 15 => ChocoboRaceReader.HasStatus(racer, Frenzied) || stamina < 60,
             >= 16 and <= 18 or >= 22 and <= 27 or >= 48 and <= 50 or >= 55 and <= 57 => RivalsWithin(CrowdRange) >= 1,
             >= 19 and <= 21 or >= 52 and <= 54 => ChocoboRaceReader.GetPlace(racer) > 1,
-            58 => progress > 80,
+            SuperSprintAbility => Cfg.SuperSprintAtStart || progress > 80,
             _ => true
         };
     }

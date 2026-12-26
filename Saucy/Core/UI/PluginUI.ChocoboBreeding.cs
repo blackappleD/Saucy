@@ -24,10 +24,10 @@ public unsafe partial class PluginUI
     private static void DrawChocoboBreedingPanel()
     {
         RaceChocobo.RequestIfMissing();
-        SaucyTheme.DrawCard(GamesStrings.NextStep, null, DrawBreedingSteps);
-        SaucyTheme.DrawCard(GamesStrings.Options, null, DrawBreedingOptions);
-        SaucyTheme.DrawCard(GamesStrings.YourChocobo, null, DrawRaceChocobo);
-        SaucyTheme.DrawCard(GamesStrings.FormsInYourBags, null, DrawBreedingForms);
+        SaucyTheme.DrawSection(GamesStrings.NextStep, null, DrawBreedingSteps);
+        SaucyTheme.DrawSection(GamesStrings.Options, null, DrawBreedingOptions);
+        SaucyTheme.DrawSection(GamesStrings.YourChocobo, null, DrawRaceChocobo);
+        SaucyTheme.DrawSection(GamesStrings.FormsInYourBags, null, DrawBreedingForms);
     }
 
     private static void DrawBreedingSteps()
@@ -35,7 +35,7 @@ public unsafe partial class PluginUI
         if (BreedingRun.IsRunning)
         {
             ImGui.TextWrapped(BreedingRun.Status);
-            if (ImGui.Button($"{GamesStrings.Stop}###SaucyBreedingRunStop"))
+            if (Widgets.DangerButton($"{GamesStrings.Stop}###SaucyBreedingRunStop"))
             {
                 BreedingRun.Stop();
             }
@@ -46,7 +46,7 @@ public unsafe partial class PluginUI
         if (StableErrand.IsRunning)
         {
             ImGui.TextUnformatted(Loc.T(StableErrand.Status));
-            if (ImGui.Button($"{GamesStrings.Stop}###SaucyStableStop"))
+            if (Widgets.DangerButton($"{GamesStrings.Stop}###SaucyStableStop"))
             {
                 StableErrand.Stop();
             }
@@ -61,6 +61,7 @@ public unsafe partial class PluginUI
         }
 
         DrawBreedingRunStart();
+        DrawDiscardOldForms();
         if (!RaceChocobo.CanCover)
         {
             ImGui.TextWrapped(RaceChocobo.UnlockCoveringText);
@@ -102,11 +103,35 @@ public unsafe partial class PluginUI
         }
     }
 
+    private static void DrawDiscardOldForms()
+    {
+        if (PermissionDiscard.IsRunning)
+        {
+            if (Widgets.DangerButton($"{GamesStrings.Stop}###SaucyDiscardStop"))
+            {
+                PermissionDiscard.Stop();
+            }
+        }
+        else if (BreedingRun.CanDiscardOldForms)
+        {
+            var isHeld = ImGui.GetIO().KeyCtrl;
+            using (ImRaii.Disabled(!isHeld))
+            {
+                if (Widgets.DangerButton($"{GamesStrings.DiscardOldFormsNow}###SaucyDiscardNow"))
+                {
+                    BreedingRun.DiscardOldForms();
+                }
+            }
+
+            Widgets.HelpMarker(GamesStrings.DiscardOldFormsNowHelp);
+        }
+    }
+
     private static void DrawBreedingRunStart()
     {
         using (ImRaii.Disabled(!BreedingRun.CanStart))
         {
-            if (ImGui.Button($"{GamesStrings.BreedToPedigree9Automatically}###SaucyBreedingRun"))
+            if (Widgets.PrimaryButton($"{GamesStrings.BreedToPedigree9Automatically}###SaucyBreedingRun"))
             {
                 BreedingRun.Start();
             }
@@ -160,15 +185,19 @@ public unsafe partial class PluginUI
             C.Save();
         }
 
-        if (C.ShowDebugUi)
+        var discardOld = RaceCfg.DiscardOldFormsWhenDone;
+        if (Widgets.SwitchRow(GamesStrings.DiscardOldFormsWhenDone, ref discardOld, GamesStrings.DiscardOldFormsWhenDoneHelp))
         {
-            DrawNewChocoboName();
+            RaceCfg.DiscardOldFormsWhenDone = discardOld;
+            C.Save();
         }
+
+        DrawNewChocoboName();
 
         ImGui.TextUnformatted(GamesStrings.FeedTrainingAtPedigree9);
         Widgets.HelpMarker(GamesStrings.FeedTrainingAtPedigree9Help);
         var recommended = RaceCfg.TrainRecommendedStats;
-        if (Widgets.SwitchRow(GamesStrings.RecommendedAllStatsEvenly, ref recommended))
+        if (Widgets.CheckRow(GamesStrings.RecommendedAllStatsEvenly, ref recommended))
         {
             RaceCfg.TrainRecommendedStats = recommended;
             C.Save();
@@ -178,7 +207,7 @@ public unsafe partial class PluginUI
         for (var stat = 0; stat < 5; stat++)
         {
             var train = RaceChocobo.TrainedStats.Contains(stat);
-            if (Widgets.SwitchRow(StatName(stat), ref train))
+            if (Widgets.CheckRow(StatName(stat), ref train))
             {
                 RaceCfg.TrainedStats.Remove(stat);
                 if (train)
@@ -273,8 +302,10 @@ public unsafe partial class PluginUI
         for (var i = 0; i < 5; i++)
         {
             ImGui.TableNextColumn();
+            ImGui.AlignTextToFramePadding();
             ImGui.TextUnformatted(StatName(i));
             ImGui.TableNextColumn();
+            ImGui.AlignTextToFramePadding();
             ImGui.TextUnformatted(StarText((int)stars.Values[i] + 1));
             ImGui.TableNextColumn();
             ImGui.ProgressBar((float)current.Values[i] / Math.Max(1, maximum.Values[i]), new Vector2(160, 0) * ImGuiHelpers.GlobalScale,

@@ -292,7 +292,7 @@
     <value>[Saucy] カード集めツアー：カードバトルルームに入れなかったため、そこのNPCはいったん後回しにします。</value>
   </data>
   <data name="CardTourCannotPlayTheRemainingNPCs" xml:space="preserve">
-    <value>[Saucy] カード集めツアー：残りの未所持カードを持つNPCとは、今は対戦できません。</value>
+    <value>[Saucy] カード集めツアー：残りの未所持カードを持つNPCとは、今は対戦できないか、勝てません。</value>
   </data>
   <data name="CardTourOutOfMGP" xml:space="preserve">
     <value>[Saucy] カード集めツアー：次の対戦に必要なMGPが足りません。</value>
@@ -323,5 +323,8 @@
   </data>
   <data name="CouldNotSetTheChosenChocoboName" xml:space="preserve">
     <value>選んだ名前をチョコボに付けられなかったため、ゲームが提案した名前になります。</value>
+  </data>
+  <data name="CouldNotUseAVipCard" xml:space="preserve">
+    <value>[Saucy] ゴールドソーサー優待券を使えませんでした。2時間後にもう一度試します。</value>
   </data>
 </root>

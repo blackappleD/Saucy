@@ -82,6 +82,8 @@ public class Configuration : IPluginConfiguration
 
     public bool MenuCollapsed { get; set; }
 
+    public ThemeChoice? SelectedTheme { get; set; }
+
     public bool UseDalamudTheme { get; set; }
 
     public string Language { get; set; } = string.Empty;
@@ -301,9 +303,13 @@ public class GoldSaucerGateSettings
 
     public bool TimelineNotifySound { get; set; }
 
+    public bool TimelineQuietInDuty { get; set; }
+
     public bool RetainerBellTrips { get; set; }
 
     public bool JoinOpenTournaments { get; set; }
+
+    public bool UseVipCards { get; set; }
 
     public Dictionary<ulong, long> LastOpenTournamentSlot { get; set; } = [];
 }

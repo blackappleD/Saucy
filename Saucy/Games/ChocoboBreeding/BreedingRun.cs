@@ -29,6 +29,7 @@ internal static class BreedingRun
     private static long waitUntil;
     private static bool mayBuyFirstForm;
     private static bool triedGates;
+    private static bool triedCleanup;
     private static long questActiveAt;
     private static bool startedByGateRunner;
     private static string lastNotice = string.Empty;
@@ -49,8 +50,18 @@ internal static class BreedingRun
 
     public static bool CanStart =>
         !IsRunning && MappingTheRealm.IsInstalled && IsStepKnown &&
-        UpcomingStep is { } step &&
-        (StableErrand.CanStart || (ChocoboRacingSession.IsActive && step.Kind == BreedingStepKind.Race));
+        (UpcomingStep != null || IsCleanupPending()) &&
+        (StableErrand.CanStart || (ChocoboRacingSession.IsActive && UpcomingStep?.Kind == BreedingStepKind.Race));
+
+    public static bool IsCleanupPending() =>
+        C.ChocoboRacing.DiscardOldFormsWhenDone && !triedCleanup && IsStepKnown && UpcomingStep == null &&
+        ChocoboBreedingPlan.OldForms(RaceChocobo.GetForms()).Length > 0;
+
+    public static bool CanDiscardOldForms =>
+        !IsRunning && !PermissionDiscard.IsRunning && IsStepKnown && UpcomingStep == null && !Svc.Condition[ConditionFlag.BoundByDuty56] &&
+        !GoldSaucerGameActivity.IsAnyGamePlaying() && ChocoboBreedingPlan.OldForms(RaceChocobo.GetForms()).Length > 0;
+
+    public static void DiscardOldForms() => PermissionDiscard.Start(ChocoboBreedingPlan.OldForms(RaceChocobo.GetForms()));
 
     public static (int Mgp, int Gil, int Manuals, int Feed) EstimateCosts()
     {
@@ -74,6 +85,7 @@ internal static class BreedingRun
         paid.Clear();
         permissionsBought = 0;
         mayBuyFirstForm = true;
+        triedCleanup = false;
         lastNotice = string.Empty;
     }
 
@@ -107,6 +119,7 @@ internal static class BreedingRun
         tries = 0;
         waitUntil = 0;
         triedGates = false;
+        triedCleanup = false;
         questActiveAt = 0;
         Status = string.Empty;
         IsRunning = true;
@@ -153,6 +166,11 @@ internal static class BreedingRun
     {
         if (!IsRunning)
         {
+            if (PermissionDiscard.IsRunning)
+            {
+                PermissionDiscard.Tick();
+            }
+
             return;
         }
 
@@ -314,6 +332,13 @@ internal static class BreedingRun
         var step = UpcomingStep;
         if (step == null)
         {
+            if (IsCleanupPending())
+            {
+                triedCleanup = true;
+                DiscardOldForms();
+                return;
+            }
+
             StopWith(ChatStrings.AutomaticBreedingDone, isError: false);
             return;
         }

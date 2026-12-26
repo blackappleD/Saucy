@@ -1,6 +1,5 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
-using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility.Raii;
 using ECommons.Reflection;
 using Saucy.IPC;
@@ -14,15 +13,6 @@ namespace Saucy;
 internal static class PluginDependenciesUi
 {
     public const string VeynRepositoryUrl = "https://puni.sh/api/repository/veyn";
-
-    public static DependencyEntry Vnavmesh(string description) =>
-        new(
-            "vnavmesh",
-            "vnavmesh",
-            description,
-            VeynRepositoryUrl,
-            [],
-            () => IPC.Vnavmesh.IsInstalled);
 
     public static DependencyEntry BossModPlugin(string description) =>
         new(
@@ -38,7 +28,7 @@ internal static class PluginDependenciesUi
             "MappingTheRealm",
             IPCNames.MappingTheRealm,
             description,
-            "https://puni.sh/api/repository/knightmore",
+            "https://love.puni.sh/ment.json",
             [],
             () => MappingTheRealm.IsInstalled);
 
@@ -68,6 +58,7 @@ internal static class PluginDependenciesUi
         foreach (var entry in dependencies)
         {
             DrawDependency(entry);
+            ImGui.Dummy(new(0, 6));
         }
     }
 
@@ -131,8 +122,6 @@ internal static class PluginDependenciesUi
                 ImGui.SetTooltip(Loc.Format(DependenciesStrings.InstallXFromItsPluginRepository, entry.DisplayName));
             }
         }
-
-        ImGui.Dummy(new(0, 6));
     }
 
     private static bool IsRepositoryAdded(DependencyEntry entry)
@@ -185,10 +174,12 @@ internal static class PluginDependenciesUi
         switch (state)
         {
             case DependencyState.Ready:
-                DrawStatusLine(FontAwesomeIcon.Check, ImGuiColors.HealerGreen, DependenciesStrings.Installed);
+                DrawStatusLine(FontAwesomeIcon.Check, SaucyTheme.BodyTextAccent, DependenciesStrings.Installed);
                 break;
             case DependencyState.InstalledNotLoaded:
-                DrawStatusLine(FontAwesomeIcon.ExclamationTriangle, ImGuiColors.DalamudYellow, DependenciesStrings.InstalledButNotLoaded);
+            case DependencyState.Outdated:
+                DrawStatusLine(FontAwesomeIcon.ExclamationTriangle, Theme.Warning,
+                    state == DependencyState.Outdated ? DependenciesStrings.UpdateNeeded : DependenciesStrings.InstalledButNotLoaded);
                 ImGui.SameLine();
                 if (ImGui.Button(DependenciesStrings.OpenInstaller))
                 {
@@ -196,7 +187,7 @@ internal static class PluginDependenciesUi
                 }
                 break;
             default:
-                DrawStatusLine(FontAwesomeIcon.Times, ImGuiColors.DalamudRed, DependenciesStrings.NotInstalled);
+                DrawStatusLine(FontAwesomeIcon.Times, Theme.Warning, DependenciesStrings.NotInstalled);
                 break;
         }
     }
@@ -209,6 +200,11 @@ internal static class PluginDependenciesUi
         if (isReady())
         {
             return DependencyState.Ready;
+        }
+
+        if (internalName == IPCNames.MappingTheRealm && MappingTheRealm.IsOutdated)
+        {
+            return DependencyState.Outdated;
         }
 
         var plugin = Svc.PluginInterface.InstalledPlugins.FirstOrDefault(x => x.InternalName == internalName);
@@ -224,6 +220,7 @@ internal static class PluginDependenciesUi
     {
         NotInstalled,
         InstalledNotLoaded,
+        Outdated,
         Ready
     }
 

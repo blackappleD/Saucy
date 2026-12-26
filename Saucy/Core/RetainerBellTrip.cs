@@ -7,7 +7,7 @@ namespace Saucy;
 
 internal static class RetainerBellTrip
 {
-    private const float ReturnRange = 3f;
+    private const int TravelMinutes = 5;
     private static readonly TimeSpan RetryDelay = TimeSpan.FromMinutes(10);
 
     private static Step step;
@@ -60,6 +60,11 @@ internal static class RetainerBellTrip
         }
 
         var now = DateTime.UtcNow;
+        if (step is Step.ToBell or Step.Returning && MappingTheRealm.IsWaitingForMap())
+        {
+            deadlineUtc = now.AddMinutes(TravelMinutes);
+        }
+
         switch (step)
         {
             case Step.Finishing:
@@ -74,7 +79,7 @@ internal static class RetainerBellTrip
                 }
 
                 step = Step.ToBell;
-                deadlineUtc = now.AddMinutes(5);
+                deadlineUtc = now.AddMinutes(TravelMinutes);
                 return;
 
             case Step.ToBell:
@@ -87,13 +92,17 @@ internal static class RetainerBellTrip
                     return;
                 }
 
-                if (route == null)
+                if (route == null && now < deadlineUtc)
                 {
-                    route = MappingTheRealm.PathToNearestEobj(AutoRetainerPause.CityBellBaseIds);
+                    if (!MappingTheRealm.IsPathing())
+                    {
+                        route = MappingTheRealm.PathToNearestEobj(AutoRetainerPause.CityBellBaseIds);
+                    }
+
                     return;
                 }
 
-                if (route.IsCompleted && !AutoRetainerPause.HasBellInRange() || now >= deadlineUtc)
+                if (route is { IsCompleted: true } && !AutoRetainerPause.HasBellInRange() || now >= deadlineUtc)
                 {
                     Svc.Chat.Print(ChatStrings.CouldNotReachASummoningBellHeadingBack);
                     BeginReturn(now);
@@ -118,8 +127,12 @@ internal static class RetainerBellTrip
                     return;
                 }
 
-                route ??= MappingTheRealm.PathToInteractable(target.Territory, target.Position, target.BaseId, ReturnRange);
-                if (route.IsCompleted || now >= deadlineUtc)
+                if (route == null && !MappingTheRealm.IsPathing())
+                {
+                    route = MappingTheRealm.PathToInteractable(target.Territory, target.Position, target.BaseId);
+                }
+
+                if (route is { IsCompleted: true } || now >= deadlineUtc)
                 {
                     Finish();
                 }
@@ -132,7 +145,7 @@ internal static class RetainerBellTrip
     {
         StopRoute();
         step = Step.Returning;
-        deadlineUtc = now.AddMinutes(5);
+        deadlineUtc = now.AddMinutes(TravelMinutes);
     }
 
     private static void Finish()

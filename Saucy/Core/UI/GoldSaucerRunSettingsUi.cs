@@ -25,8 +25,8 @@ internal static class GoldSaucerRunSettingsUi
 
     public static void Draw(GoldSaucerArcadeMachine machine, string moduleBlurb)
     {
-        SaucyTheme.DrawCard(TriadStrings.RunMode, null, () => DrawRunMode(machine, moduleBlurb));
-        SaucyTheme.DrawCard("AutoRetainer", null, () => DrawAutoRetainerIntegration(machine));
+        SaucyTheme.DrawSection(TriadStrings.RunMode, null, () => DrawRunMode(machine, moduleBlurb));
+        SaucyTheme.DrawSection("AutoRetainer", null, () => DrawAutoRetainerIntegration(machine));
     }
 
     private static void DrawRunMode(GoldSaucerArcadeMachine machine, string moduleBlurb)
@@ -35,18 +35,7 @@ internal static class GoldSaucerRunSettingsUi
         ImGui.Dummy(new(0, 4));
 
         var settings = GoldSaucerArcadeRunSession.GetSettings(machine);
-        var playFixedCount = settings.PlayXTimes;
-        if (Widgets.SwitchRow(TriadStrings.FixedMatchCount, ref playFixedCount))
-        {
-            settings.PlayXTimes = playFixedCount;
-            if (playFixedCount && settings.MatchCount <= 0)
-            {
-                settings.MatchCount = 1;
-            }
-
-            C.Save();
-        }
-
+        DrawMatchCount(machine);
         if (!settings.PlayXTimes)
         {
             if (!settings.MgpStop.Enabled)
@@ -58,14 +47,6 @@ internal static class GoldSaucerRunSettingsUi
         }
         else
         {
-            var count = Math.Max(1, settings.MatchCount);
-            if (Widgets.NumberRow(TriadStrings.HowManyTimes, ref count, 1, MaxCount))
-            {
-                ApplyMatchCount(machine, settings, count);
-            }
-
-            DraftMatchCounts[(int)machine] = count;
-
             var remaining = GoldSaucerArcadeMachineHelper.IsEnabled(machine)
                 ? GoldSaucerArcadeRunSession.GetRemaining(machine)
                 : Math.Max(1, settings.MatchCount);
@@ -78,10 +59,39 @@ internal static class GoldSaucerRunSettingsUi
         DrawFakeBreakSettings(machine, settings);
     }
 
+    public static void DrawMatchCount(GoldSaucerArcadeMachine machine)
+    {
+        var settings = GoldSaucerArcadeRunSession.GetSettings(machine);
+        var playFixedCount = settings.PlayXTimes;
+        if (Widgets.CheckRow(TriadStrings.FixedMatchCount, ref playFixedCount))
+        {
+            settings.PlayXTimes = playFixedCount;
+            if (playFixedCount && settings.MatchCount <= 0)
+            {
+                settings.MatchCount = 1;
+            }
+
+            C.Save();
+        }
+
+        if (!settings.PlayXTimes)
+        {
+            return;
+        }
+
+        var count = Math.Max(1, settings.MatchCount);
+        if (Widgets.NumberRow(TriadStrings.HowManyTimes, ref count, 1, MaxCount))
+        {
+            ApplyMatchCount(machine, settings, count);
+        }
+
+        DraftMatchCounts[(int)machine] = count;
+    }
+
     public static void DrawMgpStop(MgpStopSettings settings, string id)
     {
         var enabled = settings.Enabled;
-        if (Widgets.SwitchRow(DependenciesStrings.StopWhenMGPReaches, ref enabled))
+        if (Widgets.CheckRow(DependenciesStrings.StopWhenMGPReaches, ref enabled))
         {
             settings.Enabled = enabled;
             C.Save();
@@ -126,8 +136,7 @@ internal static class GoldSaucerRunSettingsUi
             DependenciesStrings.OptionalPluginForRetainerVentureAutomation,
             [
                 PluginDependenciesUi.AutoRetainerPlugin(DependenciesStrings.CollectsAndReassignsRetainerVenturesSaucyEnablesItAtTheBellA),
-                PluginDependenciesUi.MappingTheRealmPlugin(DependenciesStrings.WalksToTheNearestSummoningBellAndBack),
-                PluginDependenciesUi.Vnavmesh(TriadStrings.FindsTheWalkingPathsMappingTheRealmUses)
+                PluginDependenciesUi.MappingTheRealmPlugin(DependenciesStrings.WalksToTheNearestSummoningBellAndBack)
             ]);
     }
 
