@@ -266,4 +266,16 @@
   <data name="MinigamesHelp" xml:space="preserve">
     <value>Left-click turns a game on or off. Right-click opens its page.</value>
   </data>
+  <data name="NavigationRouteActive" xml:space="preserve">
+    <value>MappingTheRealm is already on a route.</value>
+  </data>
+  <data name="NpcNoFreeSpot" xml:space="preserve">
+    <value>No free spot near the NPC at {0}.</value>
+  </data>
+  <data name="NpcWalkActive" xml:space="preserve">
+    <value>Saucy is still walking to an NPC.</value>
+  </data>
+  <data name="GateStepAside" xml:space="preserve">
+    <value>[GateRunner] Someone is standing here, stepping aside to {0} ({1:F1} yalms from players).</value>
+  </data>
 </root>
